@@ -306,14 +306,14 @@
                         </span>
                         <span class="text-xs font-medium text-gray-500">${art.data || art.anno} • ${art.eta}</span>
                     </div>
-                    <h3 onclick="openArticle(${idx})" class="text-lg font-extrabold text-gray-900 leading-snug cursor-pointer hover:text-pitch transition-colors">${art.titolo_italiano}</h3>
+                    <h3 data-open-article="${idx}" class="text-lg font-extrabold text-gray-900 leading-snug cursor-pointer hover:text-pitch transition-colors">${art.titolo_italiano}</h3>
                     <div class="bg-surface rounded-2xl p-3.5 text-sm text-gray-700 leading-relaxed">
                         <span class="block text-[11px] font-bold text-pitch uppercase tracking-wider mb-1">Concetto in 1 minuto</span>
                         ${art.concetto_1min}
                     </div>
                     <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
                         <span class="text-xs font-medium text-gray-500">${art.fonte_originale}</span>
-                        <button onclick="openArticle(${idx})" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-pitch text-white text-xs font-bold hover:bg-pitch-light transition-colors">
+                        <button type="button" data-open-article="${idx}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-pitch text-white text-xs font-bold hover:bg-pitch-light transition-colors">
                             Leggi scheda completa &#8594;
                         </button>
                     </div>
@@ -448,6 +448,16 @@
                 state.selectedArticleIndex = null;
                 render();
             });
+        });
+
+        document.addEventListener('click', (e) => {
+            const target = e.target.closest('[data-open-article]');
+            if (target) {
+                const idx = Number(target.getAttribute('data-open-article'));
+                if (!Number.isNaN(idx) && state.articles[idx]) {
+                    openArticle(idx);
+                }
+            }
         });
 
         render();
