@@ -68,7 +68,7 @@
                     Archivio
                 </button>
                 <button id="tab-compare" onclick="switchTab('compare')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap text-emerald-50 hover:bg-white/10">
-                    Confronto
+                    Confronta le altre metodologie
                 </button>
                 <button id="tab-settings" onclick="switchTab('settings')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap text-emerald-50 hover:bg-white/10">
                     Collegamento
@@ -104,6 +104,7 @@
                 risultati: 'Una frequenza di scanning superiore a 0,6 controlli/secondo prima della ricezione è risultata associata a un aumento significativo (+24%) dei passaggi verticali efficaci e a una riduzione del 19% delle palle perse sul primo tocco.',
                 limiti: 'Campione limitato al solo settore maschile e a partite a campo ridotto; i risultati non garantiscono automaticamente lo stesso effetto in gare 11v11 senza allenamento specifico del contesto.',
                 campo: 'Inserire vincoli visivi nei possessi (es. indicazione di un colore o numero alle spalle prima di ricevere), premiare i passaggi che superano la prima linea e osservare la postura orientata del corpo.',
+                riscontro_metodologie: 'Questo riscontro è coerente con l\'enfasi posta sulla percezione spaziale prima della ricezione nella Metodologia Spagnola e nei principi di sviluppo decisionale del Modello Olandese.',
                 fonte_originale: 'M. Silva, J. Henderson, L. Conti — Journal of Sports Sciences (2025)',
                 link_doi: 'https://pubmed.ncbi.nlm.nih.gov/?term=youth+soccer+decision+making+visual+scanning'
             },
@@ -118,6 +119,7 @@
                 risultati: 'I giocatori a maturazione tardiva hanno registrato un +31% di tocchi di palla e una maggiore percezione di autoefficacia; i precoci hanno riferito una sfida tattica superiore perché costretti a usare meno la sola forza fisica.',
                 limiti: 'Non sostituisce completamente le categorie anagrafiche; richiede misurazioni antropometriche periodiche e attenta gestione emotiva da parte dello staff.',
                 campo: 'Programmare 1-2 sessioni mensili o mini-tornei interni per fascia biologica (PHV), mantenendo invariati i principi di gioco della società.',
+                riscontro_metodologie: '',
                 fonte_originale: 'S. Cumming, R. Malina, A. Ferretti — Sports Medicine (2024)',
                 link_doi: 'https://pubmed.ncbi.nlm.nih.gov/?term=youth+football+bio-banding+peak+height+velocity'
             },
@@ -132,6 +134,7 @@
                 risultati: 'Entrambi i gruppi hanno migliorato la precisione del passaggio statico, ma il gruppo Constraints-Led ha mostrato un adattamento superiore in presenza di pressione difensiva e tempi di decisione più rapidi.',
                 limiti: 'Durata di 6 settimane relativamente breve; l\'integrazione con brevi richiami tecnici mirati non è stata esclusa come possibile combinazione ottimale.',
                 campo: 'Alternare brevi attivazioni tecniche a giochi situazionali con vincoli chiari (porte sfalsate, zone bonus, tempi di transizione) e feedback per domande aperte.',
+                riscontro_metodologie: '',
                 fonte_originale: 'K. Davids, D. Araújo, F. Rossi — European Journal of Sport Science (2025)',
                 link_doi: 'https://pubmed.ncbi.nlm.nih.gov/?term=youth+soccer+constraints+led+small-sided+games'
             }
@@ -448,6 +451,7 @@
             const risultatiText = art.risultati || art.concetto_1min || 'Dati completi disponibili nello studio originale.';
             const limitiText = art.limiti || 'Valutare l\'applicabilità dei risultati in base al livello tecnico, all\'età anagrafica e alla maturazione biologica del proprio gruppo.';
             const campoText = art.campo || 'Trasferire il principio chiave in un gioco situazionale con vincoli chiari e obiettivi osservabili per la categoria.';
+            const hasMethodMatch = !!(art.riscontro_metodologie && String(art.riscontro_metodologie).trim());
 
             return `
                 <div class="space-y-4">
@@ -506,24 +510,33 @@
 
                             ${lvl === '10min' ? `
                                 <div class="bg-pitch-soft border border-emerald-200 rounded-2xl p-4 sm:p-5">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-pitch mb-1.5">Sintesi completa dell'articolo</p>
+                                    <p class="text-sm sm:text-base text-gray-900 leading-relaxed font-medium">${art.concetto_1min || 'Sintesi non disponibile.'}</p>
+                                </div>
+                                <div class="grid sm:grid-cols-2 gap-3">
+                                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">Metodo di ricerca</p>
+                                        <p class="text-sm text-gray-800 leading-relaxed">${metodoText}</p>
+                                    </div>
+                                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">Risultati documentati</p>
+                                        <p class="text-sm text-gray-800 leading-relaxed">${risultatiText}</p>
+                                    </div>
+                                </div>
+                                <div class="bg-white border border-emerald-200 rounded-2xl p-4 sm:p-5">
                                     <p class="text-[11px] font-bold uppercase tracking-wider text-pitch mb-1.5">Applicazione pratica sul campo</p>
                                     <p class="text-sm sm:text-base text-gray-900 leading-relaxed">${campoText}</p>
                                 </div>
-                                <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2">Confronto imparziale con i modelli internazionali</p>
-                                    <div class="grid sm:grid-cols-2 gap-2">
-                                        ${INTERNATIONAL_MODELS.map(m => `
-                                            <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="block bg-white border border-gray-200 hover:border-emerald-400 hover:shadow-sm rounded-xl p-3 transition-all group">
-                                                <div class="flex items-start justify-between gap-2">
-                                                    <p class="text-xs font-bold text-gray-900 group-hover:text-pitch">${m.nome}</p>
-                                                    <span class="text-xs text-pitch shrink-0">&nearr;</span>
-                                                </div>
-                                                <p class="text-[11px] text-gray-600 mt-0.5 leading-snug">${m.focus}</p>
-                                                <p class="text-[10px] font-semibold text-pitch mt-1.5">${m.fonte}</p>
-                                            </a>
-                                        `).join('')}
-                                    </div>
+                                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800 mb-1.5">Limiti dello studio</p>
+                                    <p class="text-sm text-amber-900 leading-relaxed">${limitiText}</p>
                                 </div>
+                                ${hasMethodMatch ? `
+                                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1">Riscontro con le altre metodologie</p>
+                                        <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${art.riscontro_metodologie}</p>
+                                    </div>
+                                ` : ''}
                             ` : ''}
                         </div>
 
@@ -648,9 +661,9 @@
                 c.innerHTML = `
                     <div class="space-y-5">
                         <div class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-2">
-                            <h2 class="text-2xl font-extrabold text-gray-900">Confronto Imparziale</h2>
+                            <h2 class="text-2xl font-extrabold text-gray-900">Confronta le altre metodologie</h2>
                             <p class="text-sm text-gray-600 leading-relaxed">
-                                La <strong>ricerca scientifica universitaria</strong> resta sempre la fonte primaria. Qui sotto trovi alla pari i principali modelli metodologici internazionali documentati, senza privilegiarne nessuno senza evidenze verificabili.
+                                La <strong>ricerca scientifica universitaria</strong> resta sempre la fonte primaria. Qui sotto trovi alla pari i principali modelli metodologici internazionali documentati, con link diretto ai rispettivi portali ufficiali.
                             </p>
                         </div>
 
