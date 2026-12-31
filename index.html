@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STIAMO AVANTI CON IL CALCIO E CON LA SCIENZA di Alessandro e Luca</title>
+    <meta name="theme-color" content="#0F5132">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        pitch: { DEFAULT: '#0F5132', light: '#146C43', soft: '#E6F2EC', dark: '#0A3622' },
+                        surface: '#F4F6F5',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #F4F6F5; color: #111827; font-family: 'Inter', sans-serif; }
+        input[type="range"] { accent-color: #0F5132; }
+        .fade-in { animation: fadeIn 0.25s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+    <!-- Notifica Toast -->
+    <div id="pushToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md bg-white border border-pitch/20 shadow-xl rounded-2xl p-3.5 flex items-start gap-3 transition-all duration-300 -translate-y-28 opacity-0 pointer-events-none cursor-pointer" onclick="openLatestFromToast()">
+        <div class="w-10 h-10 rounded-xl bg-pitch text-white flex items-center justify-center shrink-0"><i data-lucide="bell-ring" class="w-5 h-5"></i></div>
+        <div class="flex-1 min-w-0">
+            <span class="text-xs font-bold text-pitch uppercase tracking-wider">Sabato 08:00 • Nuovo Studio</span>
+            <p id="pushToastText" class="text-sm font-medium text-gray-800 truncate mt-0.5">Nuova scheda scientifica disponibile.</p>
+        </div>
+    </div>
+
+    <!-- Modale -->
+    <div id="appModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 fade-in max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="modalTitle" class="text-lg font-bold text-gray-900">Titolo</h3>
+                <button onclick="closeModal()" class="p-2 rounded-full hover:bg-gray-100 text-gray-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Menu laterale Desktop -->
+    <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 bg-white border-r border-gray-200/80 h-screen sticky top-0 shrink-0 p-5 justify-between">
+        <div>
+            <div class="flex items-center gap-3 mb-4 px-1">
+                <div class="w-10 h-10 rounded-2xl bg-pitch text-white flex items-center justify-center shadow-sm shrink-0"><i data-lucide="flask-conical" class="w-5 h-5"></i></div>
+                <div class="min-w-0">
+                    <h1 class="font-extrabold text-gray-900 leading-tight tracking-tight text-xs uppercase">STIAMO AVANTI CON IL CALCIO E CON LA SCIENZA</h1>
+                    <p class="text-[11px] font-semibold text-pitch leading-tight">di Alessandro e Luca</p>
+                </div>
+            </div>
+            <nav class="space-y-1.5" id="desktopNav">
+                <button data-tab="inbox" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all bg-pitch-soft text-pitch"><i data-lucide="inbox" class="w-5 h-5"></i><span>Sabato 08:00</span></button>
+                <button data-tab="archive" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-gray-600 hover:bg-gray-50"><i data-lucide="archive" class="w-5 h-5"></i><span>Archivio</span></button>
+                <button data-tab="compare" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-gray-600 hover:bg-gray-50"><i data-lucide="git-compare" class="w-5 h-5"></i><span>Confronto</span></button>
+                <button data-tab="config" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-gray-600 hover:bg-gray-50"><i data-lucide="sliders" class="w-5 h-5"></i><span>Configurazione</span></button>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Contenuto principale -->
+    <div class="flex-1 flex flex-col min-w-0 pb-24 md:pb-10">
+        <main id="mainContent" class="px-4 md:px-8 py-5 max-w-5xl w-full mx-auto flex-1"></main>
+    </div>
+
+    <!-- Menu inferiore Mobile -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 px-2 py-2 flex items-center justify-around" id="mobileNav">
+        <button data-tab="inbox" class="nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-pitch"><i data-lucide="inbox" class="w-5 h-5"></i><span class="text-[10px] font-bold">Sabato 08</span></button>
+        <button data-tab="archive" class="nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-gray-400"><i data-lucide="archive" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Archivio</span></button>
+        <button data-tab="compare" class="nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-gray-400"><i data-lucide="git-compare" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Confronto</span></button>
+        <button data-tab="config" class="nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-gray-400"><i data-lucide="sliders" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Config</span></button>
+    </nav>
+
+    <script>
+        let state = { activeTab: 'config', currentLevel: 1, yearFrom: 2022 };
+
+        function render() {
+            const c = document.getElementById('mainContent');
+            if (state.activeTab === 'config') {
+                c.innerHTML = `<div class="bg-white rounded-3xl border border-pitch/30 p-6 shadow-sm space-y-4">
+                    <h2 class="text-xl font-extrabold text-gray-900">Collegamento Google Sheets (100% Gratuito)</h2>
+                    <p class="text-sm text-gray-600">Incolla il link CSV del tuo foglio Google:</p>
+                    <input id="sheetUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gray-200 text-xs">
+                    <button onclick="connectGoogleSheet()" class="px-4 py-2.5 bg-pitch text-white text-xs font-bold rounded-xl">Salva collegamento</button>
+                    <p id="sheetStatusMsg" class="text-xs text-gray-500"></p>
+                </div>`;
+            } else {
+                c.innerHTML = `<div class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm"><h2 class="text-lg font-bold text-gray-900">Sezione ${state.activeTab}</h2><p class="text-sm text-gray-600 mt-1">STIAMO AVANTI è attiva e pronta.</p></div>`;
+            }
+            lucide.createIcons();
+        }
+
+        function connectGoogleSheet() {
+            const url = document.getElementById('sheetUrlInput').value.trim();
+            if (!url.startsWith('http')) {
+                document.getElementById('sheetStatusMsg').textContent = 'Inserisci un link HTTPS valido.';
+                return;
+            }
+            try {
+                localStorage.setItem('stiamo_avanti_sheet_csv', url);
+            } catch (e) {}
+            document.getElementById('sheetStatusMsg').innerHTML = '<strong class="text-pitch">Collegamento salvato!</strong>';
+        }
+
+        function closeModal() {
+            document.getElementById('appModal').classList.add('hidden');
+        }
+
+        function openLatestFromToast() {
+            state.activeTab = 'inbox';
+            render();
+        }
+
+        document.querySelectorAll('.nav-btn').forEach(btn =>
+            btn.addEventListener('click', () => {
+                state.activeTab = btn.dataset.tab;
+                render();
+            })
+        );
+
+        window.addEventListener('DOMContentLoaded', render);
+    </script>
+</body>
+</html>
