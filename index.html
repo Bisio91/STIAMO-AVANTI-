@@ -144,36 +144,42 @@
         const INTERNATIONAL_MODELS = [
             {
                 nome: 'Metodologia Spagnola',
+                flagCode: 'es',
                 focus: 'Gioco di posizione, percezione spaziale, superiorità numerica e qualitativa fin dalle categorie di base.',
                 fonte: 'RFEF — Portale Formazione Allenatori',
                 url: 'https://rfef.es/es/formacion'
             },
             {
                 nome: 'Metodologia Portoghese',
+                flagCode: 'pt',
                 focus: 'Periodizzazione tattica: principi di gioco come guida integrata di aspetti fisici, tecnici e mentali.',
                 fonte: 'FPF — Portugal Football School',
                 url: 'https://portugalfootballschool.fpf.pt/'
             },
             {
                 nome: 'Metodologia Olandese',
+                flagCode: 'nl',
                 focus: 'Centralità del duello 1v1, tecnica funzionale alla scelta e sviluppo dell\'autonomia decisionale.',
                 fonte: 'KNVB — Rinus & Formazione',
                 url: 'https://www.knvb.nl/assist/assist-trainers'
             },
             {
                 nome: 'Modello Inglese (FA England DNA)',
+                flagCode: 'gb-eng',
                 focus: 'Modello a 4 angoli (tecnico/tattico, fisico, psicologico, sociale) e apprendimento centrato sul giocatore.',
                 fonte: 'The FA — England Football Learning',
                 url: 'https://learn.englandfootball.com/'
             },
             {
                 nome: 'Modello Tedesco (DFB)',
+                flagCode: 'de',
                 focus: 'Formazione progressiva con grande spazio ai formati ridotti (Funino / 3v3) per aumentare tocchi e scelte.',
                 fonte: 'DFB-Akademie — Documenti e Ricerca',
                 url: 'https://www.dfb-akademie.de/'
             },
             {
                 nome: 'Modello Italiano (Evolution Programme)',
+                flagCode: 'it',
                 badge: 'Documento Ufficiale FIGC',
                 focus: 'Approfondimenti sull\'Ambiente di apprendimento — Lo stile di conduzione: 10 indicazioni pratiche, 10 chiavi di consapevolezza, i 4 quadranti e la co-conduzione.',
                 fonte: 'FIGC — Settore Giovanile e Scolastico (Versione 1)',
@@ -186,6 +192,7 @@
                 focus: 'Sviluppo della capacità di adattamento attraverso 7 caratteristiche del giocatore: Continuo, Autonomo, Competente, Sicuro, Intenso, Corretto, Efficace.',
                 fonte: 'Documento ufficiale — Versione Settembre 2026',
                 isInternal: true,
+                isPassoCorese: true,
                 docKey: 'passo_corese'
             }
         ];
@@ -697,21 +704,21 @@
             `;
         }
 
-        function renderArticleCard(art, idx) {
+        function renderFlagBadge(code, label) {
+            if (!code) return '';
+            const fallback = 'https://placehold.co/64x44/e6f2ec/0f5132?text=' + encodeURIComponent(code.toUpperCase());
+            return `<img src="https://flagcdn.com/w80/${code}.png" alt="${label}" onerror="this.onerror=null;this.src='${fallback}';" class="w-11 h-7 rounded-md object-cover border border-gray-200 shadow-sm shrink-0">`;
+        }
+
+        function renderPassoCoreseLogo() {
             return `
-                <article onclick="openArticle(${idx})" class="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm hover:shadow-md hover:border-emerald-300 transition-all cursor-pointer flex flex-col gap-3">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[11px] font-bold">${art.area || 'Ricerca'}</span>
-                        <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[11px] font-semibold">${art.eta || 'Settore Giovanile'}</span>
-                        <span class="text-[11px] text-gray-400 ml-auto font-medium">${art.data || art.anno || ''}</span>
-                    </div>
-                    <h3 class="text-base sm:text-lg font-extrabold text-gray-900 leading-snug">${art.titolo_italiano || 'Studio scientifico'}</h3>
-                    <p class="text-sm text-gray-600 leading-relaxed line-clamp-3">${art.concetto_1min || ''}</p>
-                    <div class="pt-2 flex items-center justify-between text-xs font-bold text-pitch">
-                        <span>Apri scheda (1 / 5 / 10 min)</span>
-                        <span>&rarr;</span>
-                    </div>
-                </article>
+                <svg viewBox="0 0 220 220" class="w-12 h-12 rounded-xl border border-gray-200 bg-white p-1 shadow-sm shrink-0" aria-label="ASD SS Passo Corese">
+                    <polygon points="0,0 74,0 0,74" fill="#111827"/>
+                    <text x="8" y="34" transform="rotate(-45 8 34)" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="24" letter-spacing="1">ASD</text>
+                    <path d="M52,20 H182 L212,50 V182 L182,212 H52 L22,182 V52 Z" fill="#ffffff" stroke="#111827" stroke-width="8"/>
+                    <text x="116" y="106" text-anchor="middle" fill="#111827" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="64" letter-spacing="4">SS</text>
+                    <text x="116" y="174" text-anchor="middle" fill="#111827" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="64" letter-spacing="4">PC</text>
+                </svg>
             `;
         }
 
@@ -894,8 +901,11 @@
 
                         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             ${INTERNATIONAL_MODELS.map(m => m.isInternal ? `
-                                <button type="button" onclick="state.selectedModelDoc='${m.docKey || 'passo_corese'}'; render(); window.scrollTo({top:0, behavior:'smooth'});" class="text-left bg-white rounded-3xl border-2 border-emerald-200 hover:border-pitch hover:shadow-md p-5 shadow-sm flex flex-col gap-2 transition-all group cursor-pointer">
-                                    <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[10px] font-bold uppercase tracking-wider w-fit">${m.badge || 'Modello di Club'}</span>
+                                <button type="button" onclick="state.selectedModelDoc='${m.docKey || 'passo_corese'}'; render(); window.scrollTo({top:0, behavior:'smooth'});" class="text-left bg-white rounded-3xl border-2 border-emerald-200 hover:border-pitch hover:shadow-md p-5 shadow-sm flex flex-col gap-2.5 transition-all group cursor-pointer">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[10px] font-bold uppercase tracking-wider w-fit">${m.badge || 'Modello di Club'}</span>
+                                        ${m.isPassoCorese ? renderPassoCoreseLogo() : renderFlagBadge(m.flagCode, m.nome)}
+                                    </div>
                                     <h3 class="text-base font-extrabold text-gray-900 group-hover:text-pitch transition-colors">${m.nome}</h3>
                                     <p class="text-sm text-gray-600 leading-relaxed flex-1">${m.focus}</p>
                                     <div class="pt-3 mt-1 border-t border-gray-100 flex items-center justify-between gap-2 text-xs font-bold text-pitch">
@@ -904,8 +914,11 @@
                                     </div>
                                 </button>
                             ` : `
-                                <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="bg-white rounded-3xl border border-gray-200 hover:border-emerald-400 hover:shadow-md p-5 shadow-sm flex flex-col gap-2 transition-all group cursor-pointer">
-                                    <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[10px] font-bold uppercase tracking-wider w-fit">Modello Internazionale</span>
+                                <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="bg-white rounded-3xl border border-gray-200 hover:border-emerald-400 hover:shadow-md p-5 shadow-sm flex flex-col gap-2.5 transition-all group cursor-pointer">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[10px] font-bold uppercase tracking-wider w-fit">Modello Internazionale</span>
+                                        ${renderFlagBadge(m.flagCode, m.nome)}
+                                    </div>
                                     <h3 class="text-base font-extrabold text-gray-900 group-hover:text-pitch transition-colors">${m.nome}</h3>
                                     <p class="text-sm text-gray-600 leading-relaxed flex-1">${m.focus}</p>
                                     <div class="pt-3 mt-1 border-t border-gray-100 flex items-center justify-between gap-2 text-xs font-bold text-pitch">
