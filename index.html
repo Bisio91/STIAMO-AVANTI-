@@ -3,31 +3,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>STIAMO AVANTI — Scienza per il Calcio Giovanile</title>
-    <meta name="theme-color" content="#0f5132">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="STIAMO AVANTI">
+    <title>STIAMO AVANTI — Ricerca Scientifica Calcio Giovanile</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                    },
                     colors: {
-                        pitch: {
-                            DEFAULT: '#0f5132',
-                            light: '#157347',
-                            soft: '#e6f2ec',
-                        }
+                        pitch: '#0f5132',
+                        'pitch-light': '#198754',
+                        'pitch-soft': '#e6f2ec'
                     }
                 }
             }
+        };
+    </script>
+    <script>
+        const DAILY_FILTERS_CONFIG = {
+            youthRegex: /\b(under\s*(6|7|8|9|10|11|12|13|14|15|16|17|18|19)|u6|u7|u8|u9|u10|u11|u12|u13|u14|u15|u16|u17|u18|u19|attivit[àa]\s+di\s+base|settore\s+giovanile|giovanil\w*|youth|academy|adolescent\w*|junior|school\s+sport)\b/i,
+            topicRegex: /\b(emozion\w*|emotion\w*|psicologi\w*|psycholog\w*|tattic\w*|tactic\w*|tecnic\w*|technic\w*|skill\w*|preparazion\w*\s+atletic\w*|conditioning|strength|sprinting|speed|agility|orientament\w*\s+al\s+moviment\w*|movement\s+literacy|motor\s+learning|practical\s+drills|decision\w*|motivazion\w*|ansia|anxiety)\b/i,
+            sportRegex: /\b(calcio|soccer|football|futsal|sport\w*|atlet\w*|allenament\w*|basket|pallacanestro|volley|pallavolo|tennis|rugby|nuoto|atletica)\b/i,
+            healthBlacklist: /\b(hospital|patient|patients|healthcare|health care|nurse|nursing|surgery|surgical|cancer|tumor|covid|diabetes|pharmacy|pharmac|clinical trial|emergency department|public health|epidemiolog|oncolog|cardiology|radiolog|dentistry|mental health service|health system|health organization)\b/i,
+            topics: [
+                { area: 'Psicologia e emozioni', q: 'youth sport psychology emotions anxiety motivation U19' },
+                { area: 'Tattica e processi decisionali', q: 'youth football soccer tactics decision making U8 U19' },
+                { area: 'Tecnica e apprendimento motorio', q: 'youth sport skill acquisition technical training movement' },
+                { area: 'Preparazione atletica di alto livello', q: 'high performance athletic conditioning strength speed sprint agility' },
+                { area: 'Orientamento al movimento e attività pratica', q: 'movement literacy physical education fundamental movement skills practical drills' }
+            ]
+        };
+
+        function getRomeNowParts() {
+            const parts = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Europe/Rome',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                weekday: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            }).formatToParts(new Date());
+            const map = {};
+            parts.forEach(p => { map[p.type] = p.value; });
+            return {
+                dateKey: `${map.year}-${map.month}-${map.day}`,
+                isSaturday: map.weekday === 'Sat',
+                hour: parseInt(map.hour, 10) || 0,
+                minute: parseInt(map.minute, 10) || 0
+            };
+        }
+
+        function matchesRandomYouthSportFilters(art) {
+            if (!art) return false;
+            const hay = [
+                art.area,
+                art.eta,
+                art.titolo_italiano,
+                art.concetto_1min,
+                art.metodo,
+                art.risultati,
+                art.campo,
+                art.fonte_originale
+            ].join(' ').toLowerCase();
+
+            if (DAILY_FILTERS_CONFIG.healthBlacklist.test(hay)) return false;
+            return DAILY_FILTERS_CONFIG.youthRegex.test(hay)
+                && DAILY_FILTERS_CONFIG.topicRegex.test(hay)
+                && DAILY_FILTERS_CONFIG.sportRegex.test(hay);
         }
     </script>
     <style>
@@ -90,8 +133,8 @@
         const SAMPLE_ARTICLES = [
             {
                 data: '2026-12-26',
-                area: 'Neuroscienze e processi decisionali',
-                eta: 'Under 15',
+                area: 'Tattica e processi decisionali',
+                eta: 'Attività di Base — Under 19',
                 anno: 2025,
                 titolo_italiano: 'Scansione visiva e qualità decisionale nei centrocampisti Under 15 durante gli small-sided games',
                 concetto_1min: 'I giocatori che esplorano l\'ambiente con più controlli visivi (scanning) prima di ricevere palla prendono decisioni più efficaci e completano più passaggi in avanti sotto pressione.',
@@ -105,13 +148,13 @@
             },
             {
                 data: '2026-12-19',
-                area: 'Preparazione fisica e maturazione biologica',
-                eta: 'Under 14',
+                area: 'Psicologia e emozioni',
+                eta: 'Attività di Base — Under 19',
                 anno: 2024,
-                titolo_italiano: 'Bio-banding nel calcio giovanile: effetti sul carico di lavoro e sulla fiducia dei giocatori a maturazione tardiva',
-                concetto_1min: 'Raggruppare temporaneamente i ragazzi in base alla maturazione biologica (invece della sola età anagrafica) riequilibra il confronto fisico e aumenta il coinvolgimento tecnico dei tardivi.',
+                titolo_italiano: 'Bio-banding e regolazione emotiva nel calcio giovanile: fiducia e coinvolgimento nei giocatori a maturazione tardiva',
+                concetto_1min: 'Raggruppare temporaneamente i ragazzi in base alla maturazione biologica riequilibra il confronto fisico, riduce l\'ansia da prestazione e aumenta il coinvolgimento tecnico dei tardivi.',
                 metodo: 'Intervento di 10 settimane su 92 calciatori Under 14 suddivisi tramite stima del Peak Height Velocity (PHV) in tornei bio-banded rispetto a partite tradizionali per età anagrafica.',
-                risultati: 'I giocatori a maturazione tardiva hanno registrato un +31% di tocchi di palla e una maggiore percezione di autoefficacia; i precoci hanno riferito una sfida tattica superiore perché costretti a usare meno la sola forza fisica.',
+                risultati: 'I giocatori a maturazione tardiva hanno registrato un +31% di tocchi di palla e una maggiore percezione di autoefficacia; i precoci hanno riferito una sfida tattica superiore.',
                 limiti: 'Non sostituisce completamente le categorie anagrafiche; richiede misurazioni antropometriche periodiche e attenta gestione emotiva da parte dello staff.',
                 campo: 'Programmare 1-2 sessioni mensili o mini-tornei interni per fascia biologica (PHV), mantenendo invariati i principi di gioco della società.',
                 riscontro_metodologie: '',
@@ -120,8 +163,8 @@
             },
             {
                 data: '2026-12-12',
-                area: 'Metodologia e apprendimento calcistico',
-                eta: 'Under 13',
+                area: 'Orientamento al movimento e attività pratica',
+                eta: 'Attività di Base — Under 19',
                 anno: 2025,
                 titolo_italiano: 'Approccio basato sui vincoli (Constraints-Led) rispetto all\'addestramento analitico nella trasmissione del pallone',
                 concetto_1min: 'Modificare gli spazi, le porte e il numero di giocatori genera soluzioni motorie più trasferibili in partita rispetto alla sola ripetizione analitica senza avversario.',
@@ -194,24 +237,24 @@
         const FIGC_STILE_DOC = {
             titolo: 'Approfondimenti sull\'Ambiente di apprendimento — Lo stile di conduzione',
             versione: 'Versione 1 — A cura dello Staff Tecnico Nazionale di Area Metodologica e dell\'Area Psicologica FIGC, Settore Giovanile e Scolastico',
-            intro: 'L\'Ambiente di Apprendimento è il sistema nato dall\'interazione tra 3 variabili: (1) regole e organizzazione dell\'attività, (2) stile di conduzione e competenze dell\'allenatore, (3) caratteristiche e comportamenti dei giocatori. Questo documento approfondisce lo stile di conduzione per formare il "Giocatore del 2030" (Creativo, Sicuro, Autonomo, Continuo, Intenso, Corretto, Competente).',
+            intro: 'L\'Ambiente di Apprendimento è il sistema nato dall\'interazione tra 3 variabili: (1) regole e organizzazione dell\'attività, (2) stile di conduzione e competenze dell\'allenatore, (3) caratteristiche e comportamenti dei giocatori.',
             indicazioni: [
-                { nome: '1. Individuare frasi guida', dettaglio: 'Slogan o richieste che stimolano comportamenti privilegiati senza fornire soluzioni tecniche esplicite (es. "Dimostriamo di volere la palla!").' },
+                { nome: '1. Individuare frasi guida', dettaglio: 'Slogan o richieste che stimolano comportamenti privilegiati senza fornire soluzioni tecniche esplicite.' },
                 { nome: '2. Evidenziare i comportamenti privilegiati', dettaglio: 'Valorizzare ciò che funziona (rinforzo positivo specifico) invece di focalizzarsi solo sull\'errore.' },
-                { nome: '3. Fornire interventi post-esecuzione', dettaglio: 'Lasciare scegliere il giocatore e intervenire dopo l\'azione con feedback o domande, evitando indicazioni anticipatorie prescrittive.' },
-                { nome: '4. Instaurare una relazione "calda"', dettaglio: 'Tono di voce coinvolgente, postura aperta, ascolto empatico e sfide costruttive con sé stessi.' },
-                { nome: '5. Stimolare la comunicazione tra pari', dettaglio: 'Insegnare ai compagni a osservarsi, incoraggiarsi e trasmettere messaggi chiari (anche tramite indicazioni indirette).' },
-                { nome: '6. Correggere trasmettendo contenuti chiari', dettaglio: 'Collegare sempre il feedback a principi di gioco condivisi (es. ridurre i tempi di gioco) usando un linguaggio adatto all\'età.' },
-                { nome: '7. Porre domande efficaci', dettaglio: 'Domande aperte e individualizzate che non suggeriscono già la risposta, accettando anche qualche secondo di silenzio.' },
-                { nome: '8. Individuare la frequenza adatta', dettaglio: 'Evitare sia la "telecronaca" continua che il silenzio prolungato; distribuire equamente gli interventi tra i giocatori e le 4 fasi di gioco.' },
-                { nome: '9. Costruire le proposte pratiche', dettaglio: 'Spiegazioni iniziali brevissime (costruzione graduale delle regole) per aumentare il tempo di impegno motorio attivo.' },
-                { nome: '10. Favorire la continuità del gioco', dettaglio: 'Limitare le interruzioni non necessarie e preferire il focus esterno (l\'effetto dell\'azione sulla palla) rispetto al solo focus interno.' }
+                { nome: '3. Fornire interventi post-esecuzione', dettaglio: 'Lasciare scegliere il giocatore e intervenire dopo l\'azione con feedback o domande.' },
+                { nome: '4. Instaurare una relazione "calda"', dettaglio: 'Tono di voce coinvolgente, postura aperta, ascolto empatico e sfide costruttive.' },
+                { nome: '5. Stimolare la comunicazione tra pari', dettaglio: 'Insegnare ai compagni a osservarsi, incoraggiarsi e trasmettere messaggi chiari.' },
+                { nome: '6. Correggere trasmettendo contenuti chiari', dettaglio: 'Collegare sempre il feedback a principi di gioco condivisi con linguaggio adatto all\'età.' },
+                { nome: '7. Porre domande efficaci', dettaglio: 'Domande aperte e individualizzate che non suggeriscono già la risposta.' },
+                { nome: '8. Individuare la frequenza adatta', dettaglio: 'Evitare sia la "telecronaca" continua che il silenzio prolungato.' },
+                { nome: '9. Costruire le proposte pratiche', dettaglio: 'Spiegazioni iniziali brevissime per aumentare il tempo di impegno motorio attivo.' },
+                { nome: '10. Favorire la continuità del gioco', dettaglio: 'Limitare le interruzioni non necessarie e preferire il focus esterno.' }
             ],
             quadranti: [
-                { nome: 'Direttivo / Clima Costruttivo', desc: 'Indicazioni precise, compiti chiari e tono motivante che gratifica i comportamenti efficaci.' },
-                { nome: 'Non Direttivo / Clima Costruttivo', desc: 'Stimola ragionamento autonomo, comunicazione tra pari e accoglie l\'errore come occasione di apprendimento.' },
-                { nome: 'Direttivo / Clima Svalutante', desc: 'Prescrittivo e rigido; sottolinea gli errori con giudizi e paragoni senza riconoscere il progresso.' },
-                { nome: 'Non Direttivo / Clima Svalutante', desc: 'Lascia esplorare ma con distacco, ironia o disinteresse che generano insicurezza.' }
+                { nome: 'Direttivo / Clima Costruttivo', desc: 'Indicazioni precise, compiti chiari e tono motivante.' },
+                { nome: 'Non Direttivo / Clima Costruttivo', desc: 'Stimola ragionamento autonomo, comunicazione tra pari e accoglie l\'errore.' },
+                { nome: 'Direttivo / Clima Svalutante', desc: 'Prescrittivo e rigido; sottolinea gli errori con giudizi.' },
+                { nome: 'Non Direttivo / Clima Svalutante', desc: 'Lascia esplorare ma con distacco o disinteresse.' }
             ],
             chiavi: [
                 'Sono uno strumento didattico senza etichette e appartenenze.',
@@ -220,70 +263,35 @@
                 'Non possono essere definiti "giusti" o "sbagliati" a priori.',
                 'Non sono esclusivi "solo per la partita" o "solo per l\'allenamento".',
                 'Possono variare anche durante la stessa attività.',
-                'Vengono orientati dalla tipologia di proposta pratica (analitica/situazionale).',
+                'Vengono orientati dalla tipologia di proposta pratica.',
                 'Non determinano da soli il tipo di clima emotivo.',
                 'Vanno adattati al livello e all\'età dei giocatori.',
-                'Vanno applicati per migliorare la prestazione, non si legano direttamente a vittoria e sconfitta.'
+                'Vanno applicati per migliorare la prestazione.'
             ],
             extra: [
-                { titolo: 'Co-conduzione', desc: 'Ruoli definiti e complementari (guida, osservatore, regolatore), coerenza terminologica ("un messaggio, un codice") e debriefing rapido di 5-10 minuti a fine seduta.' },
-                { titolo: 'Futsal', desc: 'Adattare lo stile a spazi ridotti, ritmi rapidi, cambi volanti e time-out: evitare l\'over-coaching e usare codici verbali brevi e condivisi.' },
-                { titolo: 'Appendice U6-U17', desc: 'Dalla fantasia e ludicità (U6/U9), alla scoperta di principi e auto-arbitraggio (U10/U11), fino al clima motivazionale orientato al compito, alla duttilità e all\'autoregolazione (U12/U17).' }
+                { titolo: 'Co-conduzione', desc: 'Ruoli definiti e complementari, coerenza terminologica e debriefing rapido.' },
+                { titolo: 'Futsal', desc: 'Adattare lo stile a spazi ridotti, ritmi rapidi e codici verbali brevi.' },
+                { titolo: 'Appendice U6-U17', desc: 'Dalla ludicità (U6/U9) alla scoperta e autoregolazione (U10/U17).' }
             ]
         };
 
         const PASSO_CORESE_DOC = {
             titolo: 'Il Modello di Giocatore nel Passo Corese',
             versione: 'Versione Settembre 2026 — A cura dello Staff Tecnico del PASSO CORESE CALCIO',
-            intro: 'Il calciatore del futuro deve sapersi adattare rapidamente ed efficacemente al calcio che cambia. Per orientare in modo coerente l\'attività delle categorie Under 08-10-11-13M e Under 15M presso i centri sportivi di Talocci e Passo Corese, il percorso formativo si fonda su 7 caratteristiche qualificanti.',
+            intro: 'Percorso formativo fondato su 7 caratteristiche qualificanti per le categorie Under 08-10-11-13M e Under 15M.',
             pilastri: [
-                {
-                    nome: '1. Continuo',
-                    descrizione: 'Mantenere nel tempo un elevato livello di attenzione e prestazione, senza pause, gestendo rapidamente le transizioni positive e negative e restando attivi anche lontano dalla palla.',
-                    applicazione: 'Gruppi ridotti, attività senza pause o spiegazioni lunghe, focus anche su ciò che avviene lontano dalla palla e netta prevalenza di mezzi situazionali.',
-                    chiave: 'Il nostro è un giocatore a "tutto tempo e tutto campo" (cit. Arrigo Sacchi).'
-                },
-                {
-                    nome: '2. Autonomo',
-                    descrizione: 'Capacità di autodeterminarsi e fare scelte di gioco senza l\'intervento continuo dell\'allenatore, vivendo l\'allenamento da protagonista dentro e fuori dal campo.',
-                    applicazione: 'Stile di conduzione prevalentemente "Non Direttivo", feedback post-azione orientati alla scoperta e "stazione autonoma" in ogni allenamento a strati (una delle sei stazioni senza intervento del tecnico).',
-                    chiave: 'La strada dell\'autonomia ha l\'obiettivo di guidare il "giocatore ad essere maestro di se stesso".'
-                },
-                {
-                    nome: '3. Competente',
-                    descrizione: 'Conoscere i principi di gioco e saperli trasferire in contesti variabili, leggendo autonomamente superiorità/inferiorità numerica in possesso e non possesso.',
-                    applicazione: 'Ogni esercitazione riporta obiettivo predominante, chiave di conduzione (domanda/frase guida) e temi per l\'allenatore. Si lavora sui compiti negli spazi e non sui ruoli rigidi.',
-                    chiave: 'Un giocatore competente deve "saper leggere quello che il gioco scrive" e risolvere i problemi della partita.'
-                },
-                {
-                    nome: '4. Sicuro',
-                    descrizione: 'Convinzione e determinazione nell\'affrontare l\'azione senza temere l\'errore, assumendosi responsabilità e provando giocate rischiose o difficili.',
-                    applicazione: 'Clima relazionale sereno, gioioso e professionale: evidenziare i comportamenti positivi più che gli errori, chiamare i ragazzi per nome e promuovere l\'iniziativa personale.',
-                    chiave: 'Mettersi continuamente in gioco uscendo dalla propria zona di comfort.'
-                },
-                {
-                    nome: '5. Intenso',
-                    descrizione: 'Impegno psico-fisico costante: forza, velocità e continuità come abitudine mentale e culturale, non solo come parametro fisico.',
-                    applicazione: 'Stazioni da 12 minuti con spiegazioni rapide, spostamenti di corsa tra le stazioni, nessuna interruzione di gioco, trasmissione e tiro con forza ("colpire" e non "spingere" la palla).',
-                    chiave: 'Pensare forte, giocare forte, calciare forte preparano il giocatore al contesto di gara.'
-                },
-                {
-                    nome: '6. Corretto',
-                    descrizione: 'Rispetto costante di regole, compagni, avversari, allenatore e arbitro, come valore etico trasmesso ogni giorno con l\'esempio.',
-                    applicazione: 'Lettura del codice etico, presenza costante e puntualità, riordino del materiale a fine seduta, abbigliamento uguale per tutti e saluto con stretta di mano.',
-                    chiave: 'L\'etica è il carburante di cui deve nutrirsi il talento del giocatore.'
-                },
-                {
-                    nome: '7. Efficace',
-                    descrizione: 'Capacità di ottenere l\'effetto voluto preparando il giocatore ad essere efficace in età adulta, spostando l\'attenzione dal solo risultato numerico al miglioramento individuale.',
-                    applicazione: 'Padronanza tecnica individuale (uso dell\'arto non dominante, controllo rapido, conduzione, tiro teso, colpo di testa, dribbling) condivisa culturalmente con tecnici, dirigenti e genitori.',
-                    chiave: 'Se la propria vittoria è sempre aver dato il massimo, l\'attenzione passa dal risultato al compito.'
-                }
+                { nome: '1. Continuo', descrizione: 'Attenzione e prestazione senza pause.', applicazione: 'Gruppi ridotti e mezzi situazionali.', chiave: 'Giocatore a tutto tempo e tutto campo.' },
+                { nome: '2. Autonomo', descrizione: 'Scelte di gioco senza intervento continuo del tecnico.', applicazione: 'Stile Non Direttivo e stazione autonoma.', chiave: 'Maestro di se stesso.' },
+                { nome: '3. Competente', descrizione: 'Lettura dei principi di gioco in contesti variabili.', applicazione: 'Compiti negli spazi e domande guida.', chiave: 'Leggere ciò che il gioco scrive.' },
+                { nome: '4. Sicuro', descrizione: 'Determinazione senza paura dell\'errore.', applicazione: 'Clima positivo e rinforzo specifico.', chiave: 'Uscire dalla zona di comfort.' },
+                { nome: '5. Intenso', descrizione: 'Impegno psico-fisico costante.', applicazione: 'Ritmo alto e transizioni rapide.', chiave: 'Pensare, giocare e calciare forte.' },
+                { nome: '6. Corretto', descrizione: 'Rispetto di regole, compagni, avversari e arbitro.', applicazione: 'Codice etico e cura del materiale.', chiave: 'L\'etica come carburante del talento.' },
+                { nome: '7. Efficace', descrizione: 'Efficacia tecnica e decisionale nel tempo.', applicazione: 'Padronanza dell\'arto non dominante e controllo.', chiave: 'Focus sul compito oltre il risultato.' }
             ],
             bibliografia: [
-                'Bush, M. et al., Evolution of match performance parameters for various playing positions in the English Premier League, Human Movement Science, 2015, 39, pp. 1-11.',
-                'Wallace, L.J. et al., Evolution of World Cup soccer final games 1966-2010: Game structure, speed and play patterns, Journal of Science and Medicine in Sport, 2014, 17, pp. 223-228.',
-                'Barnes, C. et al., The Evolution of Physical and Technical Performance Parameters in the English Premier League, International Journal of Sports Medicine, 2014, 35, pp. 1-6.',
+                'Bush, M. et al., Human Movement Science, 2015.',
+                'Wallace, L.J. et al., Journal of Science and Medicine in Sport, 2014.',
+                'Barnes, C. et al., International Journal of Sports Medicine, 2014.',
                 'FIGC, ReportCalcio 2020; CIES, Monthly Report, May 2016.'
             ]
         };
@@ -346,12 +354,20 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function getSafeStudyUrl(art) {
+            const raw = String((art && art.link_doi) || '').trim();
+            const isValidDoi = /^https?:\/\/(dx\.)?doi\.org\/10\.\d{4,9}\/\S+$/i.test(raw) && !raw.includes('000000');
+            const isOtherValidUrl = /^https?:\/\//i.test(raw) && !/doi\.org/i.test(raw) && !raw.includes('000000');
+            if (isValidDoi || isOtherValidUrl) return raw;
+            return 'https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent((art && art.titolo_italiano) || 'youth sport psychology');
+        }
+
         function renderArticleCard(art, idx) {
             return `
                 <article onclick="openArticle(${idx})" class="bg-white rounded-3xl border border-gray-200 hover:border-pitch hover:shadow-md p-5 shadow-sm transition-all cursor-pointer space-y-2.5">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[11px] font-bold">${escapeHtml(art.area || 'Ricerca')}</span>
-                        <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[11px] font-semibold">${escapeHtml(art.eta || 'Settore Giovanile')}</span>
+                        <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[11px] font-semibold">${escapeHtml(art.eta || 'Attività di Base — Under 19')}</span>
                         <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-[11px] font-semibold">${escapeHtml(art.anno || '')}</span>
                         ${art.data ? `<span class="text-[11px] text-gray-400 ml-auto">${escapeHtml(art.data)}</span>` : ''}
                     </div>
@@ -383,16 +399,13 @@
                 navigator.clipboard.writeText(text)
                     .then(() => showToast('Sintesi copiata negli appunti.'))
                     .catch(() => showToast('Impossibile copiare automaticamente.'));
-            } else {
-                showToast('Copia non supportata su questo browser.');
             }
         }
 
         function shareWhatsApp(idx) {
             const art = state.articles[idx];
             if (!art) return;
-            const url = 'https://wa.me/?text=' + encodeURIComponent(buildShareText(art));
-            window.open(url, '_blank', 'noopener,noreferrer');
+            window.open('https://wa.me/?text=' + encodeURIComponent(buildShareText(art)), '_blank', 'noopener,noreferrer');
         }
 
         async function enableNotifications() {
@@ -402,12 +415,8 @@
             }
             try {
                 const perm = await Notification.requestPermission();
-                if (perm === 'granted') {
-                    showToast('Notifiche attivate per il sabato alle 08:00.');
-                    render();
-                } else {
-                    showToast('Permesso notifiche non concesso.');
-                }
+                showToast(perm === 'granted' ? 'Notifiche attivate per il sabato alle 08:00.' : 'Permesso notifiche non concesso.');
+                render();
             } catch (e) {
                 showToast('Errore durante l\'attivazione delle notifiche.');
             }
@@ -420,12 +429,8 @@
             for (let i = 0; i < line.length; i++) {
                 const ch = line[i];
                 if (ch === '"') {
-                    if (inQuotes && line[i + 1] === '"') {
-                        cur += '"';
-                        i++;
-                    } else {
-                        inQuotes = !inQuotes;
-                    }
+                    if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+                    else { inQuotes = !inQuotes; }
                 } else if (ch === ',' && !inQuotes) {
                     out.push(cur.trim());
                     cur = '';
@@ -439,13 +444,11 @@
 
         async function loadArticlesFromSheet(url) {
             try {
-                showToast('Sincronizzazione foglio Google in corso...');
                 const res = await fetch(url);
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const csv = await res.text();
                 const lines = csv.split(/\r?\n/).filter(l => l.trim());
-                if (lines.length < 2) throw new Error('CSV vuoto');
-
+                if (lines.length < 2) return;
                 const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
                 const parsed = [];
                 for (let i = 1; i < lines.length; i++) {
@@ -456,7 +459,7 @@
                         parsed.push({
                             data: row.data || '',
                             area: row.area || 'Ricerca',
-                            eta: row.eta || 'Settore Giovanile',
+                            eta: row.eta || 'Attività di Base — Under 19',
                             anno: row.anno || '',
                             titolo_italiano: row.titolo_italiano || 'Studio scientifico',
                             concetto_1min: row.concetto_1min || '',
@@ -470,16 +473,15 @@
                         });
                     }
                 }
-                if (!parsed.length) throw new Error('Nessun articolo valido');
-
-                localStorage.setItem('stiamo_avanti_sheet_url', url);
-                state.sheetUrl = url;
-                state.articles = parsed.reverse();
-                state.isCustomData = true;
-                showToast('Sincronizzati ' + state.articles.length + ' studi dal foglio.');
-                render();
+                if (parsed.length) {
+                    localStorage.setItem('stiamo_avanti_sheet_url', url);
+                    state.sheetUrl = url;
+                    state.articles = parsed.reverse();
+                    state.isCustomData = true;
+                    render();
+                }
             } catch (err) {
-                showToast('Errore nel caricamento del CSV: controlla il link.');
+                showToast('Errore nel caricamento del CSV.');
             }
         }
 
@@ -511,57 +513,47 @@
                 const matchArea = !state.filterArea || a.area === state.filterArea;
                 const matchAge = !state.filterAge || (a.eta || '') === state.filterAge;
                 const matchYear = !state.filterYear || String(a.anno || '') === state.filterYear;
-                if (matchQ && matchArea && matchAge && matchYear) {
-                    indices.push(i);
-                }
+                if (matchQ && matchArea && matchAge && matchYear) indices.push(i);
             });
             return indices;
         }
 
         function openRandomArticle(useFilters) {
-            const pool = useFilters ? getFilteredArchiveIndices() : state.articles.map((_, i) => i);
-            if (!pool.length) {
-                showToast('Nessuno studio trovato con i filtri attuali.');
+            const basePool = useFilters ? getFilteredArchiveIndices() : state.articles.map((_, i) => i);
+            const filteredPool = basePool.filter(i => matchesRandomYouthSportFilters(state.articles[i]));
+            if (filteredPool.length) {
+                openArticle(filteredPool[Math.floor(Math.random() * filteredPool.length)]);
                 return;
             }
-            const validPool = pool.filter(i => state.articles[i] && state.articles[i].titolo_italiano);
-            if (!validPool.length) {
-                showToast('Nessuno studio valido disponibile.');
-                return;
-            }
-            const randomIdx = validPool[Math.floor(Math.random() * validPool.length)];
-            openArticle(randomIdx);
+            openDailyRandomStudy({ forceNew: true, reason: 'random' });
         }
 
-        function getSafeStudyUrl(art) {
-            const raw = String((art && art.link_doi) || '').trim();
-            const isValidDoi = /^https?:\/\/(dx\.)?doi\.org\/10\.\d{4,9}\/\S+$/i.test(raw) && !raw.includes('000000');
-            const isOtherValidUrl = /^https?:\/\//i.test(raw) && !/doi\.org/i.test(raw) && !raw.includes('000000');
-            if (isValidDoi || isOtherValidUrl) {
-                return raw;
-            }
-            const query = encodeURIComponent((art && art.titolo_italiano) || (art && art.area) || 'youth soccer');
-            return 'https://pubmed.ncbi.nlm.nih.gov/?term=' + query;
-        }
+        async function openDailyRandomStudy(options = {}) {
+            const romeNow = getRomeNowParts();
+            const today = romeNow.dateKey;
+            const forceNew = !!options.forceNew;
+            const isSaturdayReleaseWindow = romeNow.isSaturday && romeNow.hour >= 8;
+            const lastSaturdayRelease = localStorage.getItem('stiamo_avanti_saturday_release_date') || '';
+            const shouldReleaseSaturday = isSaturdayReleaseWindow && lastSaturdayRelease !== today;
 
-        async function openDailyRandomStudy() {
-            const today = new Date().toISOString().slice(0, 10);
             const savedDate = localStorage.getItem('stiamo_avanti_daily_date');
             const savedStudyRaw = localStorage.getItem('stiamo_avanti_daily_study');
 
-            if (savedDate === today && savedStudyRaw) {
+            if (!forceNew && !shouldReleaseSaturday && savedDate === today && savedStudyRaw) {
                 try {
                     const cached = JSON.parse(savedStudyRaw);
-                    if (cached && cached.titolo_italiano && cached.metodo) {
+                    if (cached && cached.titolo_italiano && cached.metodo && matchesRandomYouthSportFilters(cached)) {
                         state.articles = [cached, ...state.articles.filter(a => a.link_doi !== cached.link_doi)];
                         openArticle(0);
-                        showToast('Ecco lo studio del giorno di oggi.');
+                        showToast('Ecco lo studio del giorno di oggi (con i filtri salvati).');
                         return;
                     }
                 } catch (e) {}
             }
 
-            showToast('Seleziono e traduco uno studio di alto livello da riviste peer-reviewed...');
+            showToast(shouldReleaseSaturday
+                ? 'Sabato 08:00: estraggo il nuovo articolo settimanale con i filtri salvati...'
+                : 'Seleziono e traduco uno studio con i filtri salvati...');
             try {
                 async function translateToIT(text) {
                     const clean = String(text || '').replace(/\s+/g, ' ').trim();
@@ -576,81 +568,32 @@
                     return clean;
                 }
 
-                const topics = [
-                    { area: 'Psicologia sportiva', q: 'football soccer sport psychology motivation confidence performance' },
-                    { area: 'Pedagogia e apprendimento motorio', q: 'football soccer youth coaching pedagogy motor learning' },
-                    { area: 'Tattica e processi decisionali', q: 'soccer football tactics decision making small sided games' },
-                    { area: 'Tecnica e sviluppo delle abilità', q: 'football soccer skill acquisition passing dribbling training' },
-                    { area: 'Psicologia e pedagogia sportiva', q: 'youth soccer academy coaching feedback autonomy motivation' },
-                    { area: 'Metodologia dell\'allenamento', q: 'soccer football constraints led approach training load' }
-                ];
-                const topic = topics[Math.floor(Math.random() * topics.length)];
-
-                const topJournals = [
-                    'journal of sports sciences',
-                    'sports medicine',
-                    'european journal of sport science',
-                    'science and medicine in football',
-                    'international journal of sports physiology',
-                    'psychology of sport and exercise',
-                    'frontiers in sports',
-                    'biology of sport',
-                    'journal of applied sport psychology',
-                    'international journal of sports science & coaching'
-                ];
-
-                const healthBlacklist = /\b(hospital|patient|patients|healthcare|health care|nurse|nursing|surgery|surgical|cancer|tumor|covid|diabetes|pharmacy|pharmac|clinical trial|emergency department|public health|epidemiolog|oncolog|cardiology|radiolog|dentistry|mental health service|health system|health organization)\b/i;
-                const sportAffinity = /\b(soccer|football|futsal|coach|coaching|athlete|athletes|sport|sports|tactic|tactical|technical|skill|motor learning|pedagog|small-sided|academy|youth)\b/i;
-
-                let url = 'https://api.crossref.org/works?query.bibliographic=' +
+                const topic = DAILY_FILTERS_CONFIG.topics[Math.floor(Math.random() * DAILY_FILTERS_CONFIG.topics.length)];
+                const url = 'https://api.crossref.org/works?query.bibliographic=' +
                     encodeURIComponent(topic.q) +
-                    '&filter=from-pub-date:2018-01-01,type:journal-article&sort=is-referenced-by-count&order=desc&rows=40';
+                    '&filter=from-pub-date:2018-01-01,type:journal-article&sort=is-referenced-by-count&order=desc&rows=45';
 
-                let res = await fetch(url);
-                let data = await res.json();
-                let items = (data && data.message && data.message.items) ? data.message.items : [];
-
-                if (!items.length) {
-                    url = 'https://api.crossref.org/works?query.bibliographic=' +
-                        encodeURIComponent('soccer football coaching tactics psychology') +
-                        '&filter=type:journal-article&sort=relevance&order=desc&rows=40';
-                    res = await fetch(url);
-                    data = await res.json();
-                    items = (data && data.message && data.message.items) ? data.message.items : [];
-                }
+                const res = await fetch(url);
+                const data = await res.json();
+                const items = (data && data.message && data.message.items) ? data.message.items : [];
 
                 let found = null;
-                let fallbackFound = null;
-                let anySportDoi = null;
                 for (let i = 0; i < items.length; i++) {
                     const item = items[i];
                     const doi = String(item.DOI || '').trim();
                     if (!/^10\.\d{4,9}\/\S+$/.test(doi)) continue;
-
                     const titleStr = (item.title && item.title[0]) ? item.title[0] : '';
                     const j = (item['container-title'] && item['container-title'][0] ? item['container-title'][0] : '').toLowerCase();
                     const absStr = item.abstract ? String(item.abstract).replace(/<[^>]*>/g, ' ') : '';
                     const combined = titleStr + ' ' + j + ' ' + absStr;
-
-                    if (healthBlacklist.test(combined)) continue;
-                    if (!sportAffinity.test(combined)) continue;
-
-                    if (!anySportDoi) anySportDoi = item;
-                    const isTopJournal = topJournals.some(tj => j.includes(tj));
-                    const hasAbstract = !!item.abstract;
-
-                    if (isTopJournal && hasAbstract) {
-                        found = item;
-                        break;
-                    }
-                    if (!fallbackFound && (isTopJournal || hasAbstract)) {
-                        fallbackFound = item;
-                    }
+                    if (DAILY_FILTERS_CONFIG.healthBlacklist.test(combined)) continue;
+                    if (!DAILY_FILTERS_CONFIG.sportRegex.test(combined)) continue;
+                    found = item;
+                    break;
                 }
-                if (!found) found = fallbackFound || anySportDoi;
 
                 if (!found) {
-                    showToast('Nessuno studio affine a sport/calcio trovato al momento. Riprova.');
+                    showToast('Nessuno studio idoneo con i filtri salvati al momento. Riprova.');
                     return;
                 }
 
@@ -659,11 +602,6 @@
                 const anno = (found.published && found.published['date-parts'] && found.published['date-parts'][0])
                     ? found.published['date-parts'][0][0]
                     : new Date().getFullYear();
-
-                const autoriLista = found.author || [];
-                const autori = autoriLista.slice(0, 3)
-                    .map(a => (a.given ? a.given.charAt(0) + '. ' : '') + (a.family || ''))
-                    .filter(Boolean).join(', ');
 
                 const rawAbs = found.abstract
                     ? String(found.abstract).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
@@ -675,35 +613,41 @@
                 ]);
 
                 const sentences = (absIT || '').split(/(?<=[.!?])\s+/).filter(Boolean);
-                const concetto1min = sentences[0] || absIT || ('Studio peer-reviewed di alto livello in ' + topic.area.toLowerCase() + ' pubblicato su ' + rivista + ' (' + anno + ').');
+                const concetto1min = sentences[0] || absIT || ('Studio peer-reviewed in ' + topic.area.toLowerCase() + ' pubblicato su ' + rivista + ' (' + anno + ').');
                 const metodoText = sentences.length > 1
                     ? sentences[1]
-                    : ('Ricerca peer-reviewed pubblicata su ' + rivista + ' (' + anno + ') con revisione tra pari. Apri il link DOI per consultare campione, durata e protocollo completo.');
-                const risultatiText = sentences.length > 2
-                    ? sentences.slice(2).join(' ')
-                    : (absIT || concetto1min);
+                    : ('Ricerca peer-reviewed pubblicata su ' + rivista + ' (' + anno + '). Apri il link DOI per consultare il testo completo.');
+                const risultatiText = sentences.length > 2 ? sentences.slice(2).join(' ') : (absIT || concetto1min);
 
                 const dailyArticle = {
                     data: today,
                     area: topic.area,
-                    eta: 'Settore Giovanile',
+                    eta: 'Attività di Base — Under 19',
                     anno: anno,
                     titolo_italiano: titoloIT,
                     concetto_1min: concetto1min,
                     metodo: metodoText,
                     risultati: risultatiText,
-                    limiti: 'Valutare l\'applicabilità pratica sul proprio gruppo tenendo conto di età anagrafica, maturazione biologica e contesto di allenamento. Per i dati completi fare riferimento all\'articolo originale.',
-                    campo: 'Trasferire il principio chiave dello studio in un gioco situazionale con obiettivi osservabili, monitorando scelte decisionali, intensità e adattamento dei giocatori durante la settimana.',
+                    limiti: 'Valutare l\'applicabilità dei risultati in base all\'età, alla maturazione biologica e al contesto pratico.',
+                    campo: 'Adattare il principio chiave a una proposta situazionale con vincoli chiari e feedback mirato.',
                     riscontro_metodologie: '',
-                    fonte_originale: (autori ? autori + ' — ' : '') + rivista + ' (' + anno + ')',
-                    link_doi: 'https://doi.org/' + String(found.DOI).trim()
+                    fonte_originale: rivista + ' (' + anno + ')',
+                    link_doi: 'https://doi.org/' + found.DOI
                 };
 
-                localStorage.setItem('stiamo_avanti_daily_date', today);
-                localStorage.setItem('stiamo_avanti_daily_study', JSON.stringify(dailyArticle));
+                if (!forceNew) {
+                    localStorage.setItem('stiamo_avanti_daily_date', today);
+                    localStorage.setItem('stiamo_avanti_daily_study', JSON.stringify(dailyArticle));
+                }
+                if (isSaturdayReleaseWindow) {
+                    localStorage.setItem('stiamo_avanti_saturday_release_date', today);
+                }
+
                 state.articles = [dailyArticle, ...state.articles.filter(a => a.link_doi !== dailyArticle.link_doi)];
                 openArticle(0);
-                showToast('Studio del giorno tradotto e sintetizzato da ' + rivista + '!');
+                showToast(shouldReleaseSaturday
+                    ? 'Nuovo articolo del sabato 08:00 pubblicato con i filtri salvati!'
+                    : 'Studio selezionato con i filtri salvati da ' + rivista + '!');
             } catch (err) {
                 showToast('Connessione non riuscita: riprova tra poco.');
             }
@@ -727,111 +671,63 @@
 
         function renderArticleDetail(art, idx) {
             const lvl = state.readingLevel;
-            const metodoText = art.metodo || 'Consulta la pubblicazione originale tramite il link DOI qui sotto per i dettagli su campione, durata e strumenti di misura.';
-            const risultatiText = art.risultati || art.concetto_1min || 'Dati completi disponibili nello studio originale.';
-            const limitiText = art.limiti || 'Valutare l\'applicabilità dei risultati in base al livello tecnico, all\'età anagrafica e alla maturazione biologica del proprio gruppo.';
-            const campoText = art.campo || 'Trasferire il principio chiave in un gioco situazionale con vincoli chiari e obiettivi osservabili per la categoria.';
-            const hasMethodMatch = !!(art.riscontro_metodologie && String(art.riscontro_metodologie).trim());
-
             return `
                 <div class="space-y-4">
                     <button onclick="closeArticle()" class="inline-flex items-center gap-2 text-xs font-bold text-pitch hover:underline">
                         &larr; Torna all'elenco
                     </button>
-
                     <article class="bg-white rounded-3xl border border-gray-200 p-5 sm:p-7 shadow-sm space-y-5">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[11px] font-bold">${escapeHtml(art.area || 'Ricerca')}</span>
-                            <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[11px] font-semibold">${escapeHtml(art.eta || 'Settore Giovanile')}</span>
+                            <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[11px] font-semibold">${escapeHtml(art.eta || 'Attività di Base — Under 19')}</span>
                             <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-[11px] font-semibold">${escapeHtml(art.anno || '')}</span>
-                            ${art.data ? `<span class="text-[11px] text-gray-400 ml-auto">${escapeHtml(art.data)}</span>` : ''}
                         </div>
-
                         <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900 leading-snug">${escapeHtml(art.titolo_italiano || 'Studio scientifico')}</h2>
-
                         <div class="flex flex-wrap gap-2 bg-gray-100 p-1.5 rounded-2xl">
-                            <button onclick="setReadingLevel('1min')" class="flex-1 min-w-[95px] px-3 py-2 rounded-xl text-xs font-bold transition-all ${lvl === '1min' ? 'bg-white text-pitch shadow-sm' : 'text-gray-600 hover:text-gray-900'}">
-                                &#9201; In 1 minuto
-                            </button>
-                            <button onclick="setReadingLevel('5min')" class="flex-1 min-w-[95px] px-3 py-2 rounded-xl text-xs font-bold transition-all ${lvl === '5min' ? 'bg-white text-pitch shadow-sm' : 'text-gray-600 hover:text-gray-900'}">
-                                &#128214; In 5 minuti
-                            </button>
-                            <button onclick="setReadingLevel('10min')" class="flex-1 min-w-[95px] px-3 py-2 rounded-xl text-xs font-bold transition-all ${lvl === '10min' ? 'bg-white text-pitch shadow-sm' : 'text-gray-600 hover:text-gray-900'}">
-                                &#9917; In 10 minuti
-                            </button>
+                            <button onclick="setReadingLevel('1min')" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold ${lvl === '1min' ? 'bg-white text-pitch shadow-sm' : 'text-gray-600'}">&#9201; In 1 minuto</button>
+                            <button onclick="setReadingLevel('5min')" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold ${lvl === '5min' ? 'bg-white text-pitch shadow-sm' : 'text-gray-600'}">&#128214; In 5 minuti</button>
+                            <button onclick="setReadingLevel('10min')" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold ${lvl === '10min' ? 'bg-white text-pitch shadow-sm' : 'text-gray-600'}">&#9917; In 10 minuti</button>
                         </div>
-
-                        <div class="space-y-4">
-                            ${lvl === '1min' ? `
-                                <div class="bg-pitch-soft border border-emerald-200 rounded-2xl p-4 sm:p-5">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-pitch mb-1.5">Concetto fondamentale</p>
-                                    <p class="text-sm sm:text-base text-gray-900 leading-relaxed font-medium">${escapeHtml(art.concetto_1min || 'Sintesi non disponibile.')}</p>
-                                </div>
-                            ` : ''}
-
-                            ${lvl === '5min' ? `
-                                <div class="grid sm:grid-cols-2 gap-3">
-                                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
-                                        <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">Metodo di ricerca</p>
-                                        <p class="text-sm text-gray-800 leading-relaxed">${escapeHtml(metodoText)}</p>
-                                    </div>
-                                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
-                                        <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">Risultati documentati</p>
-                                        <p class="text-sm text-gray-800 leading-relaxed">${escapeHtml(risultatiText)}</p>
-                                    </div>
-                                </div>
-                                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800 mb-1.5">Limiti dello studio</p>
-                                    <p class="text-sm text-amber-900 leading-relaxed">${escapeHtml(limitiText)}</p>
-                                </div>
-                            ` : ''}
-
-                            ${lvl === '10min' ? `
-                                <div class="bg-pitch-soft border border-emerald-200 rounded-2xl p-4 sm:p-5">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-pitch mb-1.5">Sintesi completa dell'articolo</p>
-                                    <p class="text-sm sm:text-base text-gray-900 leading-relaxed font-medium">${escapeHtml(art.concetto_1min || 'Sintesi non disponibile.')}</p>
-                                </div>
-                                <div class="grid sm:grid-cols-2 gap-3">
-                                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
-                                        <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">Metodo di ricerca</p>
-                                        <p class="text-sm text-gray-800 leading-relaxed">${escapeHtml(metodoText)}</p>
-                                    </div>
-                                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
-                                        <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">Risultati documentati</p>
-                                        <p class="text-sm text-gray-800 leading-relaxed">${escapeHtml(risultatiText)}</p>
-                                    </div>
-                                </div>
-                                <div class="bg-white border border-emerald-200 rounded-2xl p-4 sm:p-5">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-pitch mb-1.5">Applicazione pratica sul campo</p>
-                                    <p class="text-sm sm:text-base text-gray-900 leading-relaxed">${escapeHtml(campoText)}</p>
-                                </div>
-                                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800 mb-1.5">Limiti dello studio</p>
-                                    <p class="text-sm text-amber-900 leading-relaxed">${escapeHtml(limitiText)}</p>
-                                </div>
-                                ${hasMethodMatch ? `
-                                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
-                                        <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1">Riscontro con le altre metodologie</p>
-                                        <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${escapeHtml(art.riscontro_metodologie)}</p>
-                                    </div>
-                                ` : ''}
-                            ` : ''}
-                        </div>
-
-                        <div class="pt-4 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div class="text-xs text-gray-600">
-                                <span class="font-bold text-gray-800">Fonte originale:</span> ${escapeHtml(art.fonte_originale || 'Rivista peer-reviewed')}
+                        ${lvl === '1min' ? `
+                            <div class="bg-pitch-soft border border-emerald-200 rounded-2xl p-4 sm:p-5">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-pitch mb-1.5">Concetto fondamentale</p>
+                                <p class="text-sm sm:text-base text-gray-900 leading-relaxed font-medium">${escapeHtml(art.concetto_1min || '')}</p>
                             </div>
+                        ` : ''}
+                        ${lvl === '5min' ? `
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">Metodo di ricerca</p>
+                                    <p class="text-sm text-gray-800 leading-relaxed">${escapeHtml(art.metodo || '')}</p>
+                                </div>
+                                <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">Risultati documentati</p>
+                                    <p class="text-sm text-gray-800 leading-relaxed">${escapeHtml(art.risultati || '')}</p>
+                                </div>
+                            </div>
+                        ` : ''}
+                        ${lvl === '10min' ? `
+                            <div class="space-y-3">
+                                <div class="bg-pitch-soft border border-emerald-200 rounded-2xl p-4">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-pitch mb-1">Sintesi</p>
+                                    <p class="text-sm text-gray-900 leading-relaxed">${escapeHtml(art.concetto_1min || '')}</p>
+                                </div>
+                                <div class="bg-white border border-emerald-200 rounded-2xl p-4">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-pitch mb-1">Applicazione pratica sul campo</p>
+                                    <p class="text-sm text-gray-900 leading-relaxed">${escapeHtml(art.campo || '')}</p>
+                                </div>
+                                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800 mb-1">Limiti dello studio</p>
+                                    <p class="text-sm text-amber-900 leading-relaxed">${escapeHtml(art.limiti || '')}</p>
+                                </div>
+                            </div>
+                        ` : ''}
+                        <div class="pt-4 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="text-xs text-gray-600"><span class="font-bold text-gray-800">Fonte:</span> ${escapeHtml(art.fonte_originale || '')}</div>
                             <div class="flex flex-wrap gap-2">
-                                <button onclick="copySummary(${idx})" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold transition-colors">
-                                    &#128203; Copia sintesi
-                                </button>
-                                <button onclick="shareWhatsApp(${idx})" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
-                                    &#128172; WhatsApp
-                                </button>
-                                <a href="${getSafeStudyUrl(art)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-pitch hover:bg-pitch-light text-white text-xs font-bold transition-colors">
-                                    Apri studio &nearr;
-                                </a>
+                                <button onclick="copySummary(${idx})" class="px-3.5 py-2 rounded-xl bg-gray-100 text-gray-800 text-xs font-bold">&#128203; Copia sintesi</button>
+                                <button onclick="shareWhatsApp(${idx})" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">&#128172; WhatsApp</button>
+                                <a href="${getSafeStudyUrl(art)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-pitch text-white text-xs font-bold">Apri studio &nearr;</a>
                             </div>
                         </div>
                     </article>
@@ -872,47 +768,15 @@
                     const doc = FIGC_STILE_DOC;
                     c.innerHTML = `
                         <div class="space-y-5">
-                            <button onclick="state.selectedModelDoc=null; render();" class="inline-flex items-center gap-2 text-xs font-bold text-pitch hover:underline">
-                                &larr; Torna a Confronta le altre metodologie
-                            </button>
-                            <div class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-7 shadow-sm space-y-4">
-                                <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[10px] font-bold uppercase tracking-wider w-fit">Documento Ufficiale FIGC SGS</span>
-                                <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">${escapeHtml(doc.titolo)}</h2>
-                                <p class="text-xs font-semibold text-gray-500">${escapeHtml(doc.versione)}</p>
-                                <p class="text-sm sm:text-base text-gray-700 leading-relaxed">${escapeHtml(doc.intro)}</p>
-                            </div>
+                            <button onclick="state.selectedModelDoc=null; render();" class="inline-flex items-center gap-2 text-xs font-bold text-pitch hover:underline">&larr; Torna a Confronta le altre metodologie</button>
                             <div class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-3">
-                                <h3 class="text-lg font-extrabold text-pitch">10 Indicazioni pratiche</h3>
-                                <div class="grid sm:grid-cols-2 gap-3">
-                                    ${doc.indicazioni.map(ind => `
-                                        <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200">
-                                            <p class="text-sm font-extrabold text-gray-900">${escapeHtml(ind.nome)}</p>
-                                            <p class="text-xs text-gray-700 mt-1 leading-relaxed">${escapeHtml(ind.dettaglio)}</p>
-                                        </div>
-                                    `).join('')}
-                                </div>
+                                <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[10px] font-bold uppercase">Documento Ufficiale FIGC SGS</span>
+                                <h2 class="text-2xl font-extrabold text-gray-900">${escapeHtml(doc.titolo)}</h2>
+                                <p class="text-xs text-gray-500">${escapeHtml(doc.versione)}</p>
+                                <p class="text-sm text-gray-700">${escapeHtml(doc.intro)}</p>
                             </div>
-                            <div class="grid sm:grid-cols-2 gap-4">
-                                ${doc.quadranti.map(q => `
-                                    <div class="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm">
-                                        <h4 class="text-sm font-extrabold text-pitch">${escapeHtml(q.nome)}</h4>
-                                        <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">${escapeHtml(q.desc)}</p>
-                                    </div>
-                                `).join('')}
-                            </div>
-                            <div class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-3">
-                                <h3 class="text-lg font-extrabold text-pitch">10 Chiavi di consapevolezza</h3>
-                                <ul class="text-xs sm:text-sm text-gray-700 space-y-1.5 list-disc list-inside">
-                                    ${doc.chiavi.map(ch => `<li>${escapeHtml(ch)}</li>`).join('')}
-                                </ul>
-                            </div>
-                            <div class="grid sm:grid-cols-3 gap-4">
-                                ${doc.extra.map(ex => `
-                                    <div class="bg-gray-50 rounded-3xl border border-gray-200 p-5">
-                                        <h4 class="text-sm font-extrabold text-gray-900">${escapeHtml(ex.titolo)}</h4>
-                                        <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">${escapeHtml(ex.desc)}</p>
-                                    </div>
-                                `).join('')}
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                ${doc.indicazioni.map(ind => `<div class="bg-white rounded-2xl border border-gray-200 p-4"><p class="text-sm font-bold text-gray-900">${escapeHtml(ind.nome)}</p><p class="text-xs text-gray-600 mt-1">${escapeHtml(ind.dettaglio)}</p></div>`).join('')}
                             </div>
                         </div>
                     `;
@@ -923,32 +787,15 @@
                     const doc = PASSO_CORESE_DOC;
                     c.innerHTML = `
                         <div class="space-y-5">
-                            <button onclick="state.selectedModelDoc=null; render();" class="inline-flex items-center gap-2 text-xs font-bold text-pitch hover:underline">
-                                &larr; Torna a Confronta le altre metodologie
-                            </button>
-                            <div class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-7 shadow-sm space-y-4">
-                                <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[10px] font-bold uppercase tracking-wider w-fit">Modello di Club &bull; SS Passo Corese</span>
-                                <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">${escapeHtml(doc.titolo)}</h2>
-                                <p class="text-xs font-semibold text-gray-500">${escapeHtml(doc.versione)}</p>
-                                <p class="text-sm sm:text-base text-gray-700 leading-relaxed">${escapeHtml(doc.intro)}</p>
+                            <button onclick="state.selectedModelDoc=null; render();" class="inline-flex items-center gap-2 text-xs font-bold text-pitch hover:underline">&larr; Torna a Confronta le altre metodologie</button>
+                            <div class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-3">
+                                <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[10px] font-bold uppercase">Modello di Club &bull; SS Passo Corese</span>
+                                <h2 class="text-2xl font-extrabold text-gray-900">${escapeHtml(doc.titolo)}</h2>
+                                <p class="text-xs text-gray-500">${escapeHtml(doc.versione)}</p>
+                                <p class="text-sm text-gray-700">${escapeHtml(doc.intro)}</p>
                             </div>
                             <div class="grid sm:grid-cols-2 gap-4">
-                                ${doc.pilastri.map(p => `
-                                    <div class="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm flex flex-col gap-2.5">
-                                        <h3 class="text-lg font-extrabold text-pitch">${escapeHtml(p.nome)}</h3>
-                                        <p class="text-xs sm:text-sm text-gray-700 leading-relaxed"><strong>Descrizione:</strong> ${escapeHtml(p.descrizione)}</p>
-                                        <p class="text-xs sm:text-sm text-gray-700 leading-relaxed"><strong>A Passo Corese:</strong> ${escapeHtml(p.applicazione)}</p>
-                                        <div class="mt-auto pt-3 border-t border-gray-100">
-                                            <p class="text-xs font-semibold italic text-gray-900">&ldquo;${escapeHtml(p.chiave)}&rdquo;</p>
-                                        </div>
-                                    </div>
-                                `).join('')}
-                            </div>
-                            <div class="bg-gray-50 rounded-3xl border border-gray-200 p-5 space-y-2">
-                                <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500">Bibliografia del documento</h3>
-                                <ul class="text-xs text-gray-600 space-y-1 list-disc list-inside">
-                                    ${doc.bibliografia.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
-                                </ul>
+                                ${doc.pilastri.map(p => `<div class="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm space-y-2"><h3 class="text-base font-extrabold text-pitch">${escapeHtml(p.nome)}</h3><p class="text-xs text-gray-700">${escapeHtml(p.descrizione)}</p><p class="text-xs text-gray-600"><strong>In campo:</strong> ${escapeHtml(p.applicazione)}</p><p class="text-xs italic text-gray-900">"${escapeHtml(p.chiave)}"</p></div>`).join('')}
                             </div>
                         </div>
                     `;
@@ -969,15 +816,9 @@
                                     <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900">Pubblicazione della settimana</h2>
                                 </div>
                                 <div class="flex flex-wrap gap-2">
-                                    <button onclick="openDailyRandomStudy()" class="px-4 py-2.5 rounded-xl bg-pitch hover:bg-pitch-light text-white text-xs font-bold shadow-sm transition-colors">
-                                        &#10024; Studio del giorno
-                                    </button>
-                                    <button onclick="openRandomArticle(false)" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold transition-colors">
-                                        &#127922; Random
-                                    </button>
-                                    <button onclick="enableNotifications()" class="px-4 py-2.5 rounded-xl border border-emerald-200 bg-pitch-soft hover:bg-emerald-100 text-pitch text-xs font-bold transition-colors">
-                                        ${notifStatus === 'granted' ? '&#10003; Notifiche attive' : '&#128276; Attiva notifica'}
-                                    </button>
+                                    <button onclick="openDailyRandomStudy()" class="px-4 py-2.5 rounded-xl bg-pitch hover:bg-pitch-light text-white text-xs font-bold shadow-sm">&#10024; Studio del giorno</button>
+                                    <button onclick="openRandomArticle(false)" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold">&#127922; Random</button>
+                                    <button onclick="enableNotifications()" class="px-4 py-2.5 rounded-xl border border-emerald-200 bg-pitch-soft text-pitch text-xs font-bold">${notifStatus === 'granted' ? '&#10003; Notifiche attive' : '&#128276; Attiva notifica'}</button>
                                 </div>
                             </div>
                             ${latest ? renderArticleCard(latest, 0) : ''}
@@ -988,38 +829,21 @@
                     const ages = [...new Set(state.articles.map(a => a.eta).filter(Boolean))];
                     const years = [...new Set(state.articles.map(a => String(a.anno || '')).filter(Boolean))];
                     const indices = getFilteredArchiveIndices();
-
                     c.innerHTML = `
                         <div class="space-y-5">
                             <div class="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm space-y-3">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <h2 class="text-xl font-extrabold text-gray-900">Archivio studi (${indices.length})</h2>
-                                    <button onclick="openRandomArticle(true)" class="px-3.5 py-2 rounded-xl bg-pitch-soft hover:bg-emerald-100 text-pitch text-xs font-bold transition-colors">
-                                        &#127922; Random dai filtri
-                                    </button>
+                                    <button onclick="openRandomArticle(true)" class="px-3.5 py-2 rounded-xl bg-pitch-soft text-pitch text-xs font-bold">&#127922; Random dai filtri</button>
                                 </div>
                                 <div class="grid sm:grid-cols-4 gap-2.5">
                                     <input type="search" value="${escapeHtml(state.searchQuery)}" oninput="state.searchQuery=this.value; render();" placeholder="Cerca parola chiave..." class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs">
-                                    <select onchange="state.filterArea=this.value; render();" class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs bg-white">
-                                        <option value="">Tutte le aree</option>
-                                        ${areas.map(a => `<option value="${escapeHtml(a)}" ${state.filterArea === a ? 'selected' : ''}>${escapeHtml(a)}</option>`).join('')}
-                                    </select>
-                                    <select onchange="state.filterAge=this.value; render();" class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs bg-white">
-                                        <option value="">Tutte le fasce</option>
-                                        ${ages.map(a => `<option value="${escapeHtml(a)}" ${state.filterAge === a ? 'selected' : ''}>${escapeHtml(a)}</option>`).join('')}
-                                    </select>
-                                    <select onchange="state.filterYear=this.value; render();" class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs bg-white">
-                                        <option value="">Tutti gli anni</option>
-                                        ${years.map(y => `<option value="${escapeHtml(y)}" ${state.filterYear === y ? 'selected' : ''}>${escapeHtml(y)}</option>`).join('')}
-                                    </select>
+                                    <select onchange="state.filterArea=this.value; render();" class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs bg-white"><option value="">Tutte le aree</option>${areas.map(a => `<option value="${escapeHtml(a)}" ${state.filterArea === a ? 'selected' : ''}>${escapeHtml(a)}</option>`).join('')}</select>
+                                    <select onchange="state.filterAge=this.value; render();" class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs bg-white"><option value="">Tutte le fasce</option>${ages.map(a => `<option value="${escapeHtml(a)}" ${state.filterAge === a ? 'selected' : ''}>${escapeHtml(a)}</option>`).join('')}</select>
+                                    <select onchange="state.filterYear=this.value; render();" class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs bg-white"><option value="">Tutti gli anni</option>${years.map(y => `<option value="${escapeHtml(y)}" ${state.filterYear === y ? 'selected' : ''}>${escapeHtml(y)}</option>`).join('')}</select>
                                 </div>
                             </div>
-                            <div class="grid gap-4">
-                                ${indices.length
-                                    ? indices.map(i => renderArticleCard(state.articles[i], i)).join('')
-                                    : '<div class="bg-white rounded-3xl border border-gray-200 p-8 text-center text-sm text-gray-500">Nessuno studio corrisponde ai filtri selezionati.</div>'
-                                }
-                            </div>
+                            <div class="grid gap-4">${indices.map(i => renderArticleCard(state.articles[i], i)).join('')}</div>
                         </div>
                     `;
                 } else if (state.activeTab === 'compare') {
@@ -1027,37 +851,28 @@
                         <div class="space-y-5">
                             <div class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-2">
                                 <h2 class="text-2xl font-extrabold text-gray-900">Confronta le altre metodologie</h2>
-                                <p class="text-sm text-gray-600 leading-relaxed">
-                                    La <strong>ricerca scientifica universitaria</strong> resta sempre la fonte primaria. Qui sotto trovi alla pari i principali modelli metodologici documentati, con link diretto ai rispettivi portali o documenti ufficiali.
-                                </p>
+                                <p class="text-sm text-gray-600">La ricerca scientifica universitaria resta la fonte primaria; qui trovi i modelli metodologici con bandiere delle nazionali e il logo Passo Corese.</p>
                             </div>
-
                             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                 ${INTERNATIONAL_MODELS.map(m => m.isInternal ? `
-                                    <button type="button" onclick="state.selectedModelDoc='${m.docKey || 'passo_corese'}'; render(); window.scrollTo({top:0, behavior:'smooth'});" class="text-left bg-white rounded-3xl border-2 border-emerald-200 hover:border-pitch hover:shadow-md p-5 shadow-sm flex flex-col gap-2.5 transition-all group cursor-pointer">
+                                    <button type="button" onclick="state.selectedModelDoc='${m.docKey || 'passo_corese'}'; render(); window.scrollTo({top:0, behavior:'smooth'});" class="text-left bg-white rounded-3xl border-2 border-emerald-200 hover:border-pitch p-5 shadow-sm flex flex-col gap-2.5 cursor-pointer">
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[10px] font-bold uppercase tracking-wider w-fit">${escapeHtml(m.badge || 'Modello di Club')}</span>
+                                            <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[10px] font-bold uppercase">${escapeHtml(m.badge || 'Modello di Club')}</span>
                                             ${m.isPassoCorese ? renderPassoCoreseLogo() : renderFlagBadge(m.flagCode, m.nome)}
                                         </div>
-                                        <h3 class="text-base font-extrabold text-gray-900 group-hover:text-pitch transition-colors">${escapeHtml(m.nome)}</h3>
-                                        <p class="text-sm text-gray-600 leading-relaxed flex-1">${escapeHtml(m.focus)}</p>
-                                        <div class="pt-3 mt-1 border-t border-gray-100 flex items-center justify-between gap-2 text-xs font-bold text-pitch">
-                                            <span class="truncate">${escapeHtml(m.fonte)}</span>
-                                            <span class="shrink-0">Leggi &rarr;</span>
-                                        </div>
+                                        <h3 class="text-base font-extrabold text-gray-900">${escapeHtml(m.nome)}</h3>
+                                        <p class="text-sm text-gray-600 flex-1">${escapeHtml(m.focus)}</p>
+                                        <div class="pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-bold text-pitch"><span>${escapeHtml(m.fonte)}</span><span>Leggi &rarr;</span></div>
                                     </button>
                                 ` : `
-                                    <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="bg-white rounded-3xl border border-gray-200 hover:border-emerald-400 hover:shadow-md p-5 shadow-sm flex flex-col gap-2.5 transition-all group cursor-pointer">
+                                    <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="bg-white rounded-3xl border border-gray-200 hover:border-emerald-400 p-5 shadow-sm flex flex-col gap-2.5">
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[10px] font-bold uppercase tracking-wider w-fit">Modello Internazionale</span>
+                                            <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[10px] font-bold uppercase">Modello Internazionale</span>
                                             ${renderFlagBadge(m.flagCode, m.nome)}
                                         </div>
-                                        <h3 class="text-base font-extrabold text-gray-900 group-hover:text-pitch transition-colors">${escapeHtml(m.nome)}</h3>
-                                        <p class="text-sm text-gray-600 leading-relaxed flex-1">${escapeHtml(m.focus)}</p>
-                                        <div class="pt-3 mt-1 border-t border-gray-100 flex items-center justify-between gap-2 text-xs font-bold text-pitch">
-                                            <span class="truncate">${escapeHtml(m.fonte)}</span>
-                                            <span class="shrink-0">Apri &nearr;</span>
-                                        </div>
+                                        <h3 class="text-base font-extrabold text-gray-900">${escapeHtml(m.nome)}</h3>
+                                        <p class="text-sm text-gray-600 flex-1">${escapeHtml(m.focus)}</p>
+                                        <div class="pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-bold text-pitch"><span>${escapeHtml(m.fonte)}</span><span>Apri &nearr;</span></div>
                                     </a>
                                 `).join('')}
                             </div>
@@ -1066,35 +881,28 @@
                 } else if (state.activeTab === 'settings') {
                     c.innerHTML = `
                         <div class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-4">
-                            <div>
-                                <h2 class="text-2xl font-extrabold text-gray-900">Collegamento Foglio Google</h2>
-                                <p class="text-sm text-gray-600 mt-1">Incolla il link CSV pubblicato del tuo foglio Google collegato allo script del sabato alle 08:00.</p>
-                            </div>
+                            <h2 class="text-2xl font-extrabold text-gray-900">Collegamento Foglio Google</h2>
                             <div class="flex flex-col sm:flex-row gap-2.5">
-                                <input id="sheet-url-input" type="url" value="${escapeHtml(state.sheetUrl)}" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="flex-1 px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-pitch">
-                                <button onclick="saveSheetUrlFromInput()" class="px-5 py-3 rounded-xl bg-pitch text-white text-sm font-bold hover:bg-pitch-light transition-colors whitespace-nowrap">
-                                    Salva e sincronizza
-                                </button>
+                                <input id="sheet-url-input" type="url" value="${escapeHtml(state.sheetUrl)}" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="flex-1 px-4 py-3 rounded-xl border border-gray-200 text-sm">
+                                <button onclick="saveSheetUrlFromInput()" class="px-5 py-3 rounded-xl bg-pitch text-white text-sm font-bold">Salva e sincronizza</button>
                             </div>
-                            <p class="text-xs text-gray-500">
-                                Suggerimento: lasciando vuoto il campo e cliccando "Salva e sincronizza" torni ai 3 studi di esempio.
-                            </p>
                         </div>
                     `;
                 }
             } catch (err) {
                 const c = document.getElementById('app-content');
-                if (c) {
-                    c.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-800 rounded-2xl p-4 text-sm font-semibold">Errore di rendering: ${escapeHtml(err && err.message ? err.message : err)}</div>`;
-                }
+                if (c) c.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-800 rounded-2xl p-4 text-sm font-semibold">Errore di rendering: ${escapeHtml(err && err.message ? err.message : err)}</div>`;
             }
         }
 
         window.onload = function() {
             updateTabButtons();
             render();
-            if (state.sheetUrl) {
-                loadArticlesFromSheet(state.sheetUrl);
+            if (state.sheetUrl) loadArticlesFromSheet(state.sheetUrl);
+            const romeNow = getRomeNowParts();
+            const lastSat = localStorage.getItem('stiamo_avanti_saturday_release_date') || '';
+            if (romeNow.isSaturday && romeNow.hour >= 8 && lastSat !== romeNow.dateKey) {
+                openDailyRandomStudy({ forceNew: false });
             }
         };
     </script>
