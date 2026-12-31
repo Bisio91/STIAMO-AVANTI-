@@ -84,20 +84,224 @@
     </nav>
 
     <script>
-        let state = { activeTab: 'config', currentLevel: 1, yearFrom: 2022 };
+        const DEFAULT_ARTICLES = [
+            {
+                data: '2026-12-26',
+                area: 'Neuroscienze e processi decisionali',
+                eta: 'U15–U17',
+                anno: '2024',
+                titolo_italiano: 'Visual scanning e rapidità decisionale nei giovani centrocampisti',
+                concetto_1min: 'Aumentare la frequenza di osservazione prima della ricezione riduce i tempi di esecuzione del passaggio in spazi stretti.',
+                fonte_originale: 'Journal of Sports Sciences (2024)',
+                link_doi: 'https://doi.org/10.1080/02640414.2024.0000001'
+            },
+            {
+                data: '2026-12-19',
+                area: 'Preparazione fisica e maturazione biologica',
+                eta: 'U13–U15',
+                anno: '2023',
+                titolo_italiano: 'Bio-banding: raggruppare per età biologica riduce il divario fisico',
+                concetto_1min: 'I tornei divisi per maturazione fisica permettono ai giocatori tardivi di esprimere meglio qualità tecnica e leadership.',
+                fonte_originale: 'Sports Medicine Open (2023)',
+                link_doi: 'https://doi.org/10.1186/s40798-023-00000-x'
+            },
+            {
+                data: '2026-12-12',
+                area: 'Metodologia e apprendimento calcistico',
+                eta: 'Settore Giovanile',
+                anno: '2025',
+                titolo_italiano: 'Small-Sided Games con vincoli spaziali per lo sviluppo tattico',
+                concetto_1min: 'Modificare la forma del campo e il numero di tocchi stimola soluzioni creative senza dover interrompere continuamente il gioco.',
+                fonte_originale: 'International Journal of Sports Science & Coaching (2025)',
+                link_doi: 'https://doi.org/10.1177/1747954125000000'
+            }
+        ];
+
+        let state = {
+            activeTab: 'inbox',
+            currentLevel: 1,
+            yearFrom: 2022,
+            searchQuery: '',
+            sheetUrl: localStorage.getItem('stiamo_avanti_sheet_csv') || '',
+            articles: [...DEFAULT_ARTICLES],
+            isCustomData: false,
+            loading: false,
+            statusMsg: ''
+        };
+
+        function parseCSV(text) {
+            const rows = [];
+            let row = [];
+            let current = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                const next = text[i + 1];
+                if (char === '"' && inQuotes && next === '"') {
+                    current += '"';
+                    i++;
+                } else if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    row.push(current.trim());
+                    current = '';
+                } else if ((char === '\n' || char === '\r') && !inQuotes) {
+                    if (current.length > 0 || row.length > 0) {
+                        row.push(current.trim());
+                        rows.push(row);
+                        row = [];
+                        current = '';
+                    }
+                } else {
+                    current += char;
+                }
+            }
+            if (current.length > 0 || row.length > 0) {
+                row.push(current.trim());
+                rows.push(row);
+            }
+            return rows;
+        }
+
+        async function loadArticlesFromSheet(url) {
+            if (!url || !url.startsWith('http')) return;
+            state.loading = true;
+            state.statusMsg = 'Caricamento articoli dal foglio Google...';
+            render();
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Errore nel download del CSV');
+                const text = await res.text();
+                const rows = parseCSV(text);
+                if (rows.length > 1) {
+                    const parsed = rows.slice(1)
+                        .filter(r => r.some(cell => cell && cell.trim() !== ''))
+                        .map(r => ({
+                            data: r[0] || '',
+                            area: r[1] || 'Scienza e Calcio',
+                            eta: r[2] || 'Settore Giovanile',
+                            anno: r[3] || '',
+                            titolo_italiano: r[4] || 'Titolo non disponibile',
+                            concetto_1min: r[5] || '',
+                            fonte_originale: r[6] || '',
+                            link_doi: r[7] || ''
+                        }))
+                        .reverse();
+                    if (parsed.length > 0) {
+                        state.articles = parsed;
+                        state.isCustomData = true;
+                        state.statusMsg = `Caricati ${parsed.length} articoli dal tuo foglio Google!`;
+                    } else {
+                        state.statusMsg = 'Il foglio Google è collegato ma non contiene ancora righe.';
+                    }
+                }
+            } catch (err) {
+                state.statusMsg = 'Impossibile leggere il link CSV. Assicurati di aver pubblicato il foglio sul web come CSV.';
+            } finally {
+                state.loading = false;
+                render();
+            }
+        }
+
+        function renderArticleCard(art, highlight = false) {
+            const safeUrl = (art.link_doi && art.link_doi.startsWith('http')) ? art.link_doi : '';
+            return `
+                <article class="bg-white rounded-3xl border ${highlight ? 'border-pitch/40 ring-2 ring-pitch/10' : 'border-gray-200'} p-5 md:p-6 shadow-sm fade-in flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pitch-soft text-pitch text-xs font-bold">
+                            ${art.area}
+                        </span>
+                        <span class="text-xs font-medium text-gray-500">${art.data || art.anno} • ${art.eta}</span>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-gray-900 leading-snug">${art.titolo_italiano}</h3>
+                    <p class="text-sm text-gray-700 leading-relaxed">${art.concetto_1min}</p>
+                    <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+                        <span class="text-xs font-medium text-gray-500">${art.fonte_originale}</span>
+                        ${safeUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pitch text-white text-xs font-bold hover:bg-pitch-light transition-colors">Apri studio (DOI) <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>` : ''}
+                    </div>
+                </article>
+            `;
+        }
+
+        function updateNavStyles() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === state.activeTab;
+                if (btn.closest('#desktopNav')) {
+                    btn.className = isActive
+                        ? 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all bg-pitch-soft text-pitch'
+                        : 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-gray-600 hover:bg-gray-50';
+                } else {
+                    btn.className = isActive
+                        ? 'nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-pitch'
+                        : 'nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-gray-400';
+                }
+            });
+        }
 
         function render() {
+            updateNavStyles();
             const c = document.getElementById('mainContent');
-            if (state.activeTab === 'config') {
+
+            if (state.activeTab === 'inbox') {
+                const latest = state.articles[0];
+                const others = state.articles.slice(1, 3);
+                c.innerHTML = `
+                    <div class="space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-2xl font-extrabold text-gray-900">Sabato 08:00</h2>
+                                <p class="text-sm text-gray-600">${state.isCustomData ? 'Articoli sincronizzati dal tuo foglio Google' : 'Anteprima con 3 studi di esempio — collega il tuo foglio Google in Configurazione'}</p>
+                            </div>
+                            ${state.sheetUrl ? `<button onclick="loadArticlesFromSheet(state.sheetUrl)" class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 flex items-center gap-2"><i data-lucide="refresh-cw" class="w-4 h-4"></i> Aggiorna</button>` : ''}
+                        </div>
+                        ${latest ? renderArticleCard(latest, true) : '<p class="text-sm text-gray-500">Nessun articolo disponibile.</p>'}
+                        ${others.length ? `
+                            <div class="pt-2">
+                                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Articoli recenti</h3>
+                                <div class="grid gap-4">${others.map(a => renderArticleCard(a)).join('')}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            } else if (state.activeTab === 'archive') {
+                const q = state.searchQuery.toLowerCase();
+                const filtered = state.articles.filter(a =>
+                    (a.titolo_italiano || '').toLowerCase().includes(q) ||
+                    (a.area || '').toLowerCase().includes(q) ||
+                    (a.concetto_1min || '').toLowerCase().includes(q)
+                );
+                c.innerHTML = `
+                    <div class="space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-2xl font-extrabold text-gray-900">Archivio (${filtered.length})</h2>
+                                <p class="text-sm text-gray-600">Cerca tra tutti gli studi scientifici salvati.</p>
+                            </div>
+                            <input type="search" value="${state.searchQuery}" oninput="state.searchQuery = this.value; render();" placeholder="Cerca titolo o area..." class="w-full sm:w-64 px-4 py-2.5 rounded-2xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-pitch/20">
+                        </div>
+                        <div class="grid gap-4">
+                            ${filtered.length ? filtered.map(a => renderArticleCard(a)).join('') : '<div class="bg-white rounded-3xl p-8 text-center text-sm text-gray-500 border border-gray-200">Nessun articolo trovato per questa ricerca.</div>'}
+                        </div>
+                    </div>
+                `;
+            } else if (state.activeTab === 'compare') {
+                c.innerHTML = `
+                    <div class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-3">
+                        <h2 class="text-xl font-extrabold text-gray-900">Confronto</h2>
+                        <p class="text-sm text-gray-600">Hai attualmente <strong>${state.articles.length}</strong> studi in archivio pronti per essere consultati. Usa la scheda <strong>Archivio</strong> per filtrarili per area tematica.</p>
+                    </div>
+                `;
+            } else if (state.activeTab === 'config') {
                 c.innerHTML = `<div class="bg-white rounded-3xl border border-pitch/30 p-6 shadow-sm space-y-4">
                     <h2 class="text-xl font-extrabold text-gray-900">Collegamento Google Sheets (100% Gratuito)</h2>
-                    <p class="text-sm text-gray-600">Incolla il link CSV del tuo foglio Google:</p>
-                    <input id="sheetUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gray-200 text-xs">
-                    <button onclick="connectGoogleSheet()" class="px-4 py-2.5 bg-pitch text-white text-xs font-bold rounded-xl">Salva collegamento</button>
-                    <p id="sheetStatusMsg" class="text-xs text-gray-500"></p>
+                    <p class="text-sm text-gray-600">Incolla il link CSV pubblicato dal tuo foglio Google:</p>
+                    <input id="sheetUrlInput" type="url" value="${state.sheetUrl}" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gray-200 text-xs">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="connectGoogleSheet()" class="px-4 py-2.5 bg-pitch text-white text-xs font-bold rounded-xl">Salva e carica articoli</button>
+                    </div>
+                    <p id="sheetStatusMsg" class="text-xs font-medium ${state.isCustomData ? 'text-pitch' : 'text-gray-500'}">${state.statusMsg}</p>
                 </div>`;
-            } else {
-                c.innerHTML = `<div class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm"><h2 class="text-lg font-bold text-gray-900">Sezione ${state.activeTab}</h2><p class="text-sm text-gray-600 mt-1">STIAMO AVANTI è attiva e pronta.</p></div>`;
             }
             lucide.createIcons();
         }
@@ -111,7 +315,8 @@
             try {
                 localStorage.setItem('stiamo_avanti_sheet_csv', url);
             } catch (e) {}
-            document.getElementById('sheetStatusMsg').innerHTML = '<strong class="text-pitch">Collegamento salvato!</strong>';
+            state.sheetUrl = url;
+            loadArticlesFromSheet(url);
         }
 
         function closeModal() {
@@ -130,7 +335,13 @@
             })
         );
 
-        window.addEventListener('DOMContentLoaded', render);
+        window.addEventListener('DOMContentLoaded', () => {
+            if (state.sheetUrl) {
+                loadArticlesFromSheet(state.sheetUrl);
+            } else {
+                render();
+            }
+        });
     </script>
 </body>
 </html>
