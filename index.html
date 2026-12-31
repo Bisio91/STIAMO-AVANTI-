@@ -436,16 +436,16 @@
                 }
 
                 const topics = [
-                    { area: 'Neuroscienze e processi decisionali', q: 'youth soccer decision making visual scanning' },
-                    { area: 'Preparazione fisica e maturazione biologica', q: 'youth football bio-banding peak height velocity' },
-                    { area: 'Metodologia e apprendimento calcistico', q: 'youth soccer small-sided games constraints led' },
-                    { area: 'Psicologia e pedagogia sportiva', q: 'youth football academy motivation burnout' },
-                    { area: 'Talent identification', q: 'youth soccer talent identification relative age effect' },
-                    { area: 'Sviluppo tecnico e tattico', q: 'youth soccer tactical development academy' }
+                    { area: 'Psicologia sportiva', q: 'sport psychology motivation confidence performance' },
+                    { area: 'Pedagogia e apprendimento motorio', q: 'sports pedagogy motor learning coaching youth' },
+                    { area: 'Tattica e processi decisionali', q: 'sports tactics decision making team sport' },
+                    { area: 'Tecnica e sviluppo delle abilità', q: 'sports technique skill acquisition training' },
+                    { area: 'Psicologia e pedagogia sportiva', q: 'athlete coaching feedback autonomy motivation' },
+                    { area: 'Metodologia dell\'allenamento', q: 'sports training constraints led approach performance' }
                 ];
                 const topic = topics[Math.floor(Math.random() * topics.length)];
 
-                // Elenco di riviste scientifiche di alto livello nel calcio e nelle scienze dello sport
+                // Elenco di riviste scientifiche di alto livello nelle scienze dello sport
                 const topJournals = [
                     'journal of sports sciences',
                     'sports medicine',
@@ -456,29 +456,39 @@
                     'frontiers in psychology',
                     'frontiers in sports',
                     'biology of sport',
-                    'scandinavian journal of medicine'
+                    'scandinavian journal of medicine',
+                    'journal of applied sport psychology'
                 ];
 
-                const url = 'https://api.crossref.org/works?query.bibliographic=' +
+                // Ricerca ampia su psicologia, pedagogia, tattica o tecnica in qualsiasi sport
+                let url = 'https://api.crossref.org/works?query.bibliographic=' +
                     encodeURIComponent(topic.q) +
-                    '&filter=from-pub-date:2022-01-01,type:journal-article&sort=is-referenced-by-count&order=desc&rows=30';
+                    '&filter=from-pub-date:2018-01-01,type:journal-article&sort=is-referenced-by-count&order=desc&rows=30';
 
-                const res = await fetch(url);
-                const data = await res.json();
-                const items = (data && data.message && data.message.items) ? data.message.items : [];
+                let res = await fetch(url);
+                let data = await res.json();
+                let items = (data && data.message && data.message.items) ? data.message.items : [];
+
+                // Fallback garantito: se la query specifica restituisce zero risultati, cerca su tema sport generale
+                if (!items.length) {
+                    url = 'https://api.crossref.org/works?query.bibliographic=' +
+                        encodeURIComponent('sport psychology coaching tactics technique') +
+                        '&filter=type:journal-article&sort=relevance&order=desc&rows=30';
+                    res = await fetch(url);
+                    data = await res.json();
+                    items = (data && data.message && data.message.items) ? data.message.items : [];
+                }
 
                 let found = null;
                 let fallbackFound = null;
+                let anyValidDoi = null;
                 for (let i = 0; i < items.length; i++) {
                     const item = items[i];
                     const doi = String(item.DOI || '').trim();
                     if (!/^10\.\d{4,9}\/\S+$/.test(doi)) continue;
-                    const t = (item.title && item.title[0] ? item.title[0] : '').toLowerCase();
-                    const j = (item['container-title'] && item['container-title'][0] ? item['container-title'][0] : '').toLowerCase();
-                    const isSoccer = /\b(soccer|football|futsal|goalkeeper|striker|midfielder|defender)\b/.test(t + ' ' + j);
-                    const isOtherSport = /\b(nfl|american football|rugby|basketball|tennis|volleyball|baseball|hockey)\b/.test(t + ' ' + j);
-                    if (!isSoccer || isOtherSport) continue;
+                    if (!anyValidDoi) anyValidDoi = item;
 
+                    const j = (item['container-title'] && item['container-title'][0] ? item['container-title'][0] : '').toLowerCase();
                     const isTopJournal = topJournals.some(tj => j.includes(tj));
                     const hasAbstract = !!item.abstract;
 
@@ -490,10 +500,10 @@
                         fallbackFound = item;
                     }
                 }
-                if (!found) found = fallbackFound;
+                if (!found) found = fallbackFound || anyValidDoi;
 
                 if (!found) {
-                    showToast('Nessuno studio idoneo trovato al momento. Riprova tra poco.');
+                    showToast('Connessione a CrossRef non disponibile. Riprova tra poco.');
                     return;
                 }
 
