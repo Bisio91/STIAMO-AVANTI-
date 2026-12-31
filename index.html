@@ -9,7 +9,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -25,62 +24,70 @@
     </script>
     <style>
         body { background-color: #F4F6F5; color: #111827; font-family: 'Inter', sans-serif; }
-        input[type="range"] { accent-color: #0F5132; }
         .fade-in { animation: fadeIn 0.25s ease-out forwards; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body class="min-h-screen flex flex-col md:flex-row">
-    <!-- Notifica Toast -->
-    <div id="pushToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md bg-white border border-pitch/20 shadow-xl rounded-2xl p-3.5 flex items-start gap-3 transition-all duration-300 -translate-y-28 opacity-0 pointer-events-none cursor-pointer" onclick="openLatestFromToast()">
-        <div class="w-10 h-10 rounded-xl bg-pitch text-white flex items-center justify-center shrink-0"><i data-lucide="bell-ring" class="w-5 h-5"></i></div>
-        <div class="flex-1 min-w-0">
-            <span class="text-xs font-bold text-pitch uppercase tracking-wider">Sabato 08:00 • Nuovo Studio</span>
-            <p id="pushToastText" class="text-sm font-medium text-gray-800 truncate mt-0.5">Nuova scheda scientifica disponibile.</p>
-        </div>
-    </div>
-
-    <!-- Modale -->
-    <div id="appModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 fade-in max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-4">
-                <h3 id="modalTitle" class="text-lg font-bold text-gray-900">Titolo</h3>
-                <button onclick="closeModal()" class="p-2 rounded-full hover:bg-gray-100 text-gray-500"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            <div id="modalBody"></div>
-        </div>
-    </div>
-
     <!-- Menu laterale Desktop -->
     <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 bg-white border-r border-gray-200/80 h-screen sticky top-0 shrink-0 p-5 justify-between">
         <div>
-            <div class="flex items-center gap-3 mb-4 px-1">
-                <div class="w-10 h-10 rounded-2xl bg-pitch text-white flex items-center justify-center shadow-sm shrink-0"><i data-lucide="flask-conical" class="w-5 h-5"></i></div>
+            <div class="flex items-center gap-3 mb-6 px-1">
+                <div class="w-10 h-10 rounded-2xl bg-pitch text-white flex items-center justify-center shadow-sm shrink-0 text-lg font-bold">
+                    &#9917;
+                </div>
                 <div class="min-w-0">
                     <h1 class="font-extrabold text-gray-900 leading-tight tracking-tight text-xs uppercase">STIAMO AVANTI CON IL CALCIO E CON LA SCIENZA</h1>
                     <p class="text-[11px] font-semibold text-pitch leading-tight">di Alessandro e Luca</p>
                 </div>
             </div>
             <nav class="space-y-1.5" id="desktopNav">
-                <button data-tab="inbox" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all bg-pitch-soft text-pitch"><i data-lucide="inbox" class="w-5 h-5"></i><span>Sabato 08:00</span></button>
-                <button data-tab="archive" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-gray-600 hover:bg-gray-50"><i data-lucide="archive" class="w-5 h-5"></i><span>Archivio</span></button>
-                <button data-tab="compare" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-gray-600 hover:bg-gray-50"><i data-lucide="git-compare" class="w-5 h-5"></i><span>Confronto</span></button>
-                <button data-tab="config" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-gray-600 hover:bg-gray-50"><i data-lucide="sliders" class="w-5 h-5"></i><span>Configurazione</span></button>
+                <button data-tab="inbox" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all bg-pitch-soft text-pitch">
+                    <span>&#128229;</span><span>Sabato 08:00</span>
+                </button>
+                <button data-tab="archive" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-gray-600 hover:bg-gray-50">
+                    <span>&#128218;</span><span>Archivio</span>
+                </button>
+                <button data-tab="compare" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-gray-600 hover:bg-gray-50">
+                    <span>&#9878;</span><span>Confronto</span>
+                </button>
+                <button data-tab="config" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-gray-600 hover:bg-gray-50">
+                    <span>&#9881;</span><span>Configurazione</span>
+                </button>
             </nav>
+        </div>
+        <div class="text-[11px] text-gray-400 px-2">
+            Edizione Web • Aggiornamento settimanale
         </div>
     </aside>
 
     <!-- Contenuto principale -->
     <div class="flex-1 flex flex-col min-w-0 pb-24 md:pb-10">
+        <!-- Header mobile -->
+        <header class="md:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center gap-3 sticky top-0 z-30">
+            <div class="w-9 h-9 rounded-xl bg-pitch text-white flex items-center justify-center text-base shrink-0">&#9917;</div>
+            <div class="min-w-0">
+                <h1 class="font-extrabold text-gray-900 leading-tight text-xs uppercase truncate">STIAMO AVANTI</h1>
+                <p class="text-[11px] font-semibold text-pitch leading-tight">di Alessandro e Luca</p>
+            </div>
+        </header>
         <main id="mainContent" class="px-4 md:px-8 py-5 max-w-5xl w-full mx-auto flex-1"></main>
     </div>
 
     <!-- Menu inferiore Mobile -->
     <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 px-2 py-2 flex items-center justify-around" id="mobileNav">
-        <button data-tab="inbox" class="nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-pitch"><i data-lucide="inbox" class="w-5 h-5"></i><span class="text-[10px] font-bold">Sabato 08</span></button>
-        <button data-tab="archive" class="nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-gray-400"><i data-lucide="archive" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Archivio</span></button>
-        <button data-tab="compare" class="nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-gray-400"><i data-lucide="git-compare" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Confronto</span></button>
-        <button data-tab="config" class="nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-gray-400"><i data-lucide="sliders" class="w-5 h-5"></i><span class="text-[10px] font-semibold">Config</span></button>
+        <button data-tab="inbox" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-pitch">
+            <span class="text-base">&#128229;</span><span class="text-[10px] font-bold">Sabato 08</span>
+        </button>
+        <button data-tab="archive" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-gray-400">
+            <span class="text-base">&#128218;</span><span class="text-[10px] font-semibold">Archivio</span>
+        </button>
+        <button data-tab="compare" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-gray-400">
+            <span class="text-base">&#9878;</span><span class="text-[10px] font-semibold">Confronto</span>
+        </button>
+        <button data-tab="config" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-gray-400">
+            <span class="text-base">&#9881;</span><span class="text-[10px] font-semibold">Config</span>
+        </button>
     </nav>
 
     <script>
@@ -92,8 +99,9 @@
                 anno: '2024',
                 titolo_italiano: 'Visual scanning e rapidità decisionale nei giovani centrocampisti',
                 concetto_1min: 'Aumentare la frequenza di osservazione prima della ricezione riduce i tempi di esecuzione del passaggio in spazi stretti.',
+                applicazione: 'Inserire vincoli visivi prima del controllo (es. chiamare il colore di un cono o il numero di un compagno libero prima di ricevere palla).',
                 fonte_originale: 'Journal of Sports Sciences (2024)',
-                link_doi: 'https://doi.org/10.1080/02640414.2024.0000001'
+                link_doi: 'https://pubmed.ncbi.nlm.nih.gov/?term=youth+soccer+visual+scanning+decision+making'
             },
             {
                 data: '2026-12-19',
@@ -102,8 +110,9 @@
                 anno: '2023',
                 titolo_italiano: 'Bio-banding: raggruppare per età biologica riduce il divario fisico',
                 concetto_1min: 'I tornei divisi per maturazione fisica permettono ai giocatori tardivi di esprimere meglio qualità tecnica e leadership.',
+                applicazione: 'Organizzare almeno una seduta o amichevole al mese per gruppi di maturazione biologica (PHV) invece che per sola annata.',
                 fonte_originale: 'Sports Medicine Open (2023)',
-                link_doi: 'https://doi.org/10.1186/s40798-023-00000-x'
+                link_doi: 'https://pubmed.ncbi.nlm.nih.gov/?term=youth+football+bio-banding+peak+height+velocity'
             },
             {
                 data: '2026-12-12',
@@ -112,29 +121,35 @@
                 anno: '2025',
                 titolo_italiano: 'Small-Sided Games con vincoli spaziali per lo sviluppo tattico',
                 concetto_1min: 'Modificare la forma del campo e il numero di tocchi stimola soluzioni creative senza dover interrompere continuamente il gioco.',
+                applicazione: 'Alternare campi larghi e stretti nei 4v4 per allenare automaticamente ampiezza e verticalizzazione senza lunghe spiegazioni.',
                 fonte_originale: 'International Journal of Sports Science & Coaching (2025)',
-                link_doi: 'https://doi.org/10.1177/1747954125000000'
+                link_doi: 'https://pubmed.ncbi.nlm.nih.gov/?term=youth+soccer+small-sided+games+constraints'
             }
         ];
 
         let state = {
             activeTab: 'inbox',
-            currentLevel: 1,
-            yearFrom: 2022,
             searchQuery: '',
-            sheetUrl: localStorage.getItem('stiamo_avanti_sheet_csv') || '',
+            sheetUrl: '',
             articles: [...DEFAULT_ARTICLES],
+            compareA: 0,
+            compareB: 1,
             isCustomData: false,
             loading: false,
             statusMsg: ''
         };
+
+        try {
+            state.sheetUrl = localStorage.getItem('stiamo_avanti_sheet_csv') || '';
+        } catch (e) {
+            state.sheetUrl = '';
+        }
 
         function parseCSV(text) {
             const rows = [];
             let row = [];
             let current = '';
             let inQuotes = false;
-
             for (let i = 0; i < text.length; i++) {
                 const char = text[i];
                 const next = text[i + 1];
@@ -184,14 +199,17 @@
                             anno: r[3] || '',
                             titolo_italiano: r[4] || 'Titolo non disponibile',
                             concetto_1min: r[5] || '',
+                            applicazione: 'Consulta lo studio originale tramite il pulsante qui sotto per adattare il protocollo al tuo gruppo.',
                             fonte_originale: r[6] || '',
                             link_doi: r[7] || ''
                         }))
                         .reverse();
                     if (parsed.length > 0) {
                         state.articles = parsed;
+                        state.compareA = 0;
+                        state.compareB = parsed.length > 1 ? 1 : 0;
                         state.isCustomData = true;
-                        state.statusMsg = `Caricati ${parsed.length} articoli dal tuo foglio Google!`;
+                        state.statusMsg = 'Caricati ' + parsed.length + ' articoli dal tuo foglio Google!';
                     } else {
                         state.statusMsg = 'Il foglio Google è collegato ma non contiene ancora righe.';
                     }
@@ -204,10 +222,13 @@
             }
         }
 
-        function renderArticleCard(art, highlight = false) {
+        function renderArticleCard(art, highlight) {
             const safeUrl = (art.link_doi && art.link_doi.startsWith('http')) ? art.link_doi : '';
+            const isSearchLink = safeUrl.includes('pubmed.ncbi.nlm.nih.gov');
+            const buttonLabel = isSearchLink ? 'Cerca su PubMed &#8599;' : 'Apri studio (DOI) &#8599;';
+            const borderClass = highlight ? 'border-pitch/40 ring-2 ring-pitch/10' : 'border-gray-200';
             return `
-                <article class="bg-white rounded-3xl border ${highlight ? 'border-pitch/40 ring-2 ring-pitch/10' : 'border-gray-200'} p-5 md:p-6 shadow-sm fade-in flex flex-col gap-3">
+                <article class="bg-white rounded-3xl border ${borderClass} p-5 md:p-6 shadow-sm fade-in flex flex-col gap-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pitch-soft text-pitch text-xs font-bold">
                             ${art.area}
@@ -215,10 +236,17 @@
                         <span class="text-xs font-medium text-gray-500">${art.data || art.anno} • ${art.eta}</span>
                     </div>
                     <h3 class="text-lg font-extrabold text-gray-900 leading-snug">${art.titolo_italiano}</h3>
-                    <p class="text-sm text-gray-700 leading-relaxed">${art.concetto_1min}</p>
+                    <div class="bg-surface rounded-2xl p-3.5 text-sm text-gray-700 leading-relaxed">
+                        <span class="block text-[11px] font-bold text-pitch uppercase tracking-wider mb-1">Concetto in 1 minuto</span>
+                        ${art.concetto_1min}
+                    </div>
+                    ${art.applicazione ? `
+                    <div class="text-sm text-gray-600 leading-relaxed px-1">
+                        <span class="font-bold text-gray-800">Applicazione sul campo:</span> ${art.applicazione}
+                    </div>` : ''}
                     <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
                         <span class="text-xs font-medium text-gray-500">${art.fonte_originale}</span>
-                        ${safeUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pitch text-white text-xs font-bold hover:bg-pitch-light transition-colors">Apri studio (DOI) <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>` : ''}
+                        ${safeUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pitch text-white text-xs font-bold hover:bg-pitch-light transition-colors">${buttonLabel}</a>` : ''}
                     </div>
                 </article>
             `;
@@ -233,8 +261,8 @@
                         : 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-gray-600 hover:bg-gray-50';
                 } else {
                     btn.className = isActive
-                        ? 'nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-pitch'
-                        : 'nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-gray-400';
+                        ? 'nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-pitch'
+                        : 'nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-gray-400';
                 }
             });
         }
@@ -242,6 +270,7 @@
         function render() {
             updateNavStyles();
             const c = document.getElementById('mainContent');
+            if (!c) return;
 
             if (state.activeTab === 'inbox') {
                 const latest = state.articles[0];
@@ -251,15 +280,15 @@
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h2 class="text-2xl font-extrabold text-gray-900">Sabato 08:00</h2>
-                                <p class="text-sm text-gray-600">${state.isCustomData ? 'Articoli sincronizzati dal tuo foglio Google' : 'Anteprima con 3 studi di esempio — collega il tuo foglio Google in Configurazione'}</p>
+                                <p class="text-sm text-gray-600">${state.isCustomData ? 'Articoli sincronizzati dal tuo foglio Google' : '3 studi di esempio — collega il tuo foglio Google in Configurazione'}</p>
                             </div>
-                            ${state.sheetUrl ? `<button onclick="loadArticlesFromSheet(state.sheetUrl)" class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 flex items-center gap-2"><i data-lucide="refresh-cw" class="w-4 h-4"></i> Aggiorna</button>` : ''}
+                            ${state.sheetUrl ? `<button onclick="loadArticlesFromSheet(state.sheetUrl)" class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50">Aggiorna</button>` : ''}
                         </div>
                         ${latest ? renderArticleCard(latest, true) : '<p class="text-sm text-gray-500">Nessun articolo disponibile.</p>'}
                         ${others.length ? `
                             <div class="pt-2">
                                 <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Articoli recenti</h3>
-                                <div class="grid gap-4">${others.map(a => renderArticleCard(a)).join('')}</div>
+                                <div class="grid gap-4">${others.map(a => renderArticleCard(a, false)).join('')}</div>
                             </div>
                         ` : ''}
                     </div>
@@ -281,35 +310,55 @@
                             <input type="search" value="${state.searchQuery}" oninput="state.searchQuery = this.value; render();" placeholder="Cerca titolo o area..." class="w-full sm:w-64 px-4 py-2.5 rounded-2xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-pitch/20">
                         </div>
                         <div class="grid gap-4">
-                            ${filtered.length ? filtered.map(a => renderArticleCard(a)).join('') : '<div class="bg-white rounded-3xl p-8 text-center text-sm text-gray-500 border border-gray-200">Nessun articolo trovato per questa ricerca.</div>'}
+                            ${filtered.length ? filtered.map(a => renderArticleCard(a, false)).join('') : '<div class="bg-white rounded-3xl p-8 text-center text-sm text-gray-500 border border-gray-200">Nessun articolo trovato per questa ricerca.</div>'}
                         </div>
                     </div>
                 `;
             } else if (state.activeTab === 'compare') {
+                const a = state.articles[state.compareA] || state.articles[0];
+                const b = state.articles[state.compareB] || state.articles[0];
+                const options = (selectedIdx) => state.articles.map((art, i) =>
+                    `<option value="${i}" ${i === selectedIdx ? 'selected' : ''}>${art.titolo_italiano}</option>`
+                ).join('');
                 c.innerHTML = `
-                    <div class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-3">
-                        <h2 class="text-xl font-extrabold text-gray-900">Confronto</h2>
-                        <p class="text-sm text-gray-600">Hai attualmente <strong>${state.articles.length}</strong> studi in archivio pronti per essere consultati. Usa la scheda <strong>Archivio</strong> per filtrarili per area tematica.</p>
+                    <div class="space-y-5">
+                        <div class="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm space-y-4">
+                            <div>
+                                <h2 class="text-xl font-extrabold text-gray-900">Confronto tra due studi</h2>
+                                <p class="text-sm text-gray-600">Seleziona due articoli per confrontarne area, fascia d'età e applicazione pratica.</p>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-3">
+                                <select onchange="state.compareA = Number(this.value); render();" class="w-full px-3 py-2.5 rounded-xl bg-surface border border-gray-200 text-xs font-semibold">${options(state.compareA)}</select>
+                                <select onchange="state.compareB = Number(this.value); render();" class="w-full px-3 py-2.5 rounded-xl bg-surface border border-gray-200 text-xs font-semibold">${options(state.compareB)}</select>
+                            </div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            ${a ? renderArticleCard(a, false) : ''}
+                            ${b ? renderArticleCard(b, false) : ''}
+                        </div>
                     </div>
                 `;
             } else if (state.activeTab === 'config') {
-                c.innerHTML = `<div class="bg-white rounded-3xl border border-pitch/30 p-6 shadow-sm space-y-4">
-                    <h2 class="text-xl font-extrabold text-gray-900">Collegamento Google Sheets (100% Gratuito)</h2>
-                    <p class="text-sm text-gray-600">Incolla il link CSV pubblicato dal tuo foglio Google:</p>
-                    <input id="sheetUrlInput" type="url" value="${state.sheetUrl}" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gray-200 text-xs">
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="connectGoogleSheet()" class="px-4 py-2.5 bg-pitch text-white text-xs font-bold rounded-xl">Salva e carica articoli</button>
+                c.innerHTML = `
+                    <div class="bg-white rounded-3xl border border-pitch/30 p-6 shadow-sm space-y-4">
+                        <h2 class="text-xl font-extrabold text-gray-900">Collegamento Google Sheets (100% Gratuito)</h2>
+                        <p class="text-sm text-gray-600">Incolla il link CSV pubblicato dal tuo foglio Google:</p>
+                        <input id="sheetUrlInput" type="url" value="${state.sheetUrl}" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gray-200 text-xs">
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="connectGoogleSheet()" class="px-4 py-2.5 bg-pitch text-white text-xs font-bold rounded-xl">Salva e carica articoli</button>
+                        </div>
+                        <p id="sheetStatusMsg" class="text-xs font-medium ${state.isCustomData ? 'text-pitch' : 'text-gray-500'}">${state.statusMsg}</p>
                     </div>
-                    <p id="sheetStatusMsg" class="text-xs font-medium ${state.isCustomData ? 'text-pitch' : 'text-gray-500'}">${state.statusMsg}</p>
-                </div>`;
+                `;
             }
-            lucide.createIcons();
         }
 
         function connectGoogleSheet() {
-            const url = document.getElementById('sheetUrlInput').value.trim();
+            const input = document.getElementById('sheetUrlInput');
+            const msg = document.getElementById('sheetStatusMsg');
+            const url = input ? input.value.trim() : '';
             if (!url.startsWith('http')) {
-                document.getElementById('sheetStatusMsg').textContent = 'Inserisci un link HTTPS valido.';
+                if (msg) msg.textContent = 'Inserisci un link HTTPS valido.';
                 return;
             }
             try {
@@ -319,29 +368,17 @@
             loadArticlesFromSheet(url);
         }
 
-        function closeModal() {
-            document.getElementById('appModal').classList.add('hidden');
-        }
-
-        function openLatestFromToast() {
-            state.activeTab = 'inbox';
-            render();
-        }
-
-        document.querySelectorAll('.nav-btn').forEach(btn =>
+        document.querySelectorAll('.nav-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 state.activeTab = btn.dataset.tab;
                 render();
-            })
-        );
-
-        window.addEventListener('DOMContentLoaded', () => {
-            if (state.sheetUrl) {
-                loadArticlesFromSheet(state.sheetUrl);
-            } else {
-                render();
-            }
+            });
         });
+
+        render();
+        if (state.sheetUrl) {
+            loadArticlesFromSheet(state.sheetUrl);
+        }
     </script>
 </body>
 </html>
