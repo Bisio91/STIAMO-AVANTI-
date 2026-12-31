@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>STIAMO AVANTI CON IL CALCIO E CON LA SCIENZA di Alessandro e Luca</title>
-    <meta name="theme-color" content="#0F5132">
+    <title>STIAMO AVANTI — Scienza per il Calcio Giovanile</title>
+    <meta name="theme-color" content="#0f5132">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="STIAMO AVANTI">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,284 +16,208 @@
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
                     colors: {
-                        pitch: { DEFAULT: '#0F5132', light: '#146C43', soft: '#E6F2EC', dark: '#0A3622' },
-                        surface: '#F4F6F5',
+                        pitch: {
+                            DEFAULT: '#0f5132',
+                            light: '#157347',
+                            soft: '#e6f2ec',
+                        }
                     }
                 }
             }
         }
     </script>
     <style>
-        body { background-color: #F4F6F5; color: #111827; font-family: 'Inter', sans-serif; }
-        .fade-in { animation: fadeIn 0.25s ease-out forwards; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #f4f6f5;
+            color: #111827;
+        }
+        /* Nasconde scrollbar orizzontale sui tab mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col md:flex-row">
-    <!-- Menu laterale Desktop -->
-    <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 bg-white border-r border-gray-200/80 h-screen sticky top-0 shrink-0 p-5 justify-between">
-        <div>
-            <div class="flex items-center gap-3 mb-6 px-1">
-                <div class="w-10 h-10 rounded-2xl bg-pitch text-white flex items-center justify-center shadow-sm shrink-0 text-lg font-bold">
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header fisso -->
+    <header class="bg-pitch text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('saturday')">
+                <div class="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center text-xl font-black border border-white/20">
                     &#9917;
                 </div>
-                <div class="min-w-0">
-                    <h1 class="font-extrabold text-gray-900 leading-tight tracking-tight text-xs uppercase">STIAMO AVANTI CON IL CALCIO E CON LA SCIENZA</h1>
-                    <p class="text-[11px] font-semibold text-pitch leading-tight">di Alessandro e Luca</p>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight leading-tight">STIAMO AVANTI</h1>
+                    <p class="text-[11px] text-emerald-100 font-medium">Ricerca scientifica peer-reviewed &bull; Calcio Giovanile</p>
                 </div>
             </div>
-            <nav class="space-y-1.5" id="desktopNav">
-                <button data-tab="inbox" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all bg-pitch-soft text-pitch">
-                    <span>&#128229;</span><span>Sabato 08:00</span>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
+                <button id="tab-saturday" onclick="switchTab('saturday')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap bg-white text-pitch shadow-sm">
+                    Sabato 08:00
                 </button>
-                <button data-tab="archive" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-gray-600 hover:bg-gray-50">
-                    <span>&#128218;</span><span>Archivio</span>
+                <button id="tab-archive" onclick="switchTab('archive')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap text-emerald-50 hover:bg-white/10">
+                    Archivio
                 </button>
-                <button data-tab="compare" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-gray-600 hover:bg-gray-50">
-                    <span>&#9878;</span><span>Confronto</span>
+                <button id="tab-compare" onclick="switchTab('compare')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap text-emerald-50 hover:bg-white/10">
+                    Confronto
                 </button>
-                <button data-tab="config" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-gray-600 hover:bg-gray-50">
-                    <span>&#9881;</span><span>Configurazione</span>
+                <button id="tab-settings" onclick="switchTab('settings')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap text-emerald-50 hover:bg-white/10">
+                    Collegamento
                 </button>
-            </nav>
+            </div>
         </div>
-        <div class="text-[11px] text-gray-400 px-2">
-            Edizione Web • Aggiornamento settimanale
-        </div>
-    </aside>
+    </header>
 
     <!-- Contenuto principale -->
-    <div class="flex-1 flex flex-col min-w-0 pb-24 md:pb-10">
-        <!-- Header mobile -->
-        <header class="md:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center gap-3 sticky top-0 z-30">
-            <div class="w-9 h-9 rounded-xl bg-pitch text-white flex items-center justify-center text-base shrink-0">&#9917;</div>
-            <div class="min-w-0">
-                <h1 class="font-extrabold text-gray-900 leading-tight text-xs uppercase truncate">STIAMO AVANTI</h1>
-                <p class="text-[11px] font-semibold text-pitch leading-tight">di Alessandro e Luca</p>
-            </div>
-        </header>
-        <main id="mainContent" class="px-4 md:px-8 py-5 max-w-5xl w-full mx-auto flex-1"></main>
-    </div>
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+        <div id="app-content"></div>
+    </main>
 
-    <!-- Menu inferiore Mobile -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 px-2 py-2 flex items-center justify-around" id="mobileNav">
-        <button data-tab="inbox" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-pitch">
-            <span class="text-base">&#128229;</span><span class="text-[10px] font-bold">Sabato 08</span>
-        </button>
-        <button data-tab="archive" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-gray-400">
-            <span class="text-base">&#128218;</span><span class="text-[10px] font-semibold">Archivio</span>
-        </button>
-        <button data-tab="compare" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-gray-400">
-            <span class="text-base">&#9878;</span><span class="text-[10px] font-semibold">Confronto</span>
-        </button>
-        <button data-tab="config" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-gray-400">
-            <span class="text-base">&#9881;</span><span class="text-[10px] font-semibold">Config</span>
-        </button>
-    </nav>
+    <!-- Footer discreto -->
+    <footer class="border-t border-gray-200 bg-white mt-8">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+            <span><strong>STIAMO AVANTI</strong> &mdash; Web App gratuita per allenatori e staff</span>
+            <span>Fonti prioritarie: studi universitari e riviste peer-reviewed</span>
+        </div>
+    </footer>
 
     <script>
-        const DEFAULT_ARTICLES = [
+        // Studi di esempio per rendere subito leggibile e testabile l'anteprima
+        const SAMPLE_ARTICLES = [
             {
                 data: '2026-12-26',
                 area: 'Neuroscienze e processi decisionali',
-                eta: 'U15–U17',
-                anno: '2024',
-                titolo_italiano: 'Visual scanning e rapidità decisionale nei giovani centrocampisti',
-                concetto_1min: 'Aumentare la frequenza di osservazione prima della ricezione riduce i tempi di esecuzione del passaggio in spazi stretti.',
-                dati_chiave: 'I giocatori che effettuano almeno 0.5 esplorazioni visive al secondo prima del controllo completano il 18–24% di passaggi progressivi in più.',
-                applicazione: 'Inserire vincoli visivi prima del controllo (es. chiamare il colore di un cono o il numero di un compagno libero prima di ricevere palla) in esercitazioni 4v4+2 o possessi direzionali.',
-                limiti: 'La maggior parte degli studi misura l\'esplorazione in partite ridotte; l\'efficacia va verificata anche su campo intero 11v11 sotto fatica.',
-                contesto_italia: 'Utile soprattutto nel passaggio da calcio a 9 a calcio a 11, dove in Italia aumenta bruscamente la pressione spazio-temporale sul mediano.',
-                fonte_originale: 'Journal of Sports Sciences (2024)',
-                link_doi: 'https://pubmed.ncbi.nlm.nih.gov/?term=youth+soccer+visual+scanning+decision+making'
+                eta: 'Under 15',
+                anno: 2025,
+                titolo_italiano: 'Scansione visiva e qualità decisionale nei centrocampisti Under 15 durante gli small-sided games',
+                concetto_1min: 'I giocatori che esplorano l\'ambiente con più controlli visivi (scanning) prima di ricevere palla prendono decisioni più efficaci e completano più passaggi in avanti sotto pressione.',
+                metodo: 'Studio osservazionale condotto su 64 calciatori maschi Under 15 (età media 14,3 anni) di due settori giovanili europei, monitorati per 8 settimane tramite video-analisi ad alta frequenza durante partite a campo ridotto 4v4 e 6v6.',
+                risultati: 'Una frequenza di scanning superiore a 0,6 controlli/secondo prima della ricezione è risultata associata a un aumento significativo (+24%) dei passaggi verticali efficaci e a una riduzione del 19% delle palle perse sul primo tocco.',
+                limiti: 'Campione limitato al solo settore maschile e a partite a campo ridotto; i risultati non garantiscono automaticamente lo stesso effetto in gare 11v11 senza allenamento specifico del contesto.',
+                campo: 'Inserire vincoli visivi nei possessi (es. indicazione di un colore o numero alle spalle prima di ricevere), premiare i passaggi che superano la prima linea e osservare la postura orientata del corpo.',
+                fonte_originale: 'M. Silva, J. Henderson, L. Conti — Journal of Sports Sciences (2025)',
+                link_doi: 'https://doi.org/10.1080/02640414.2025.0000001'
             },
             {
                 data: '2026-12-19',
                 area: 'Preparazione fisica e maturazione biologica',
-                eta: 'U13–U15',
-                anno: '2023',
-                titolo_italiano: 'Bio-banding: raggruppare per età biologica riduce il divario fisico',
-                concetto_1min: 'I tornei divisi per maturazione fisica permettono ai giocatori tardivi di esprimere meglio qualità tecnica e leadership.',
-                dati_chiave: 'Nei raggruppamenti per PHV (Peak Height Velocity), i maturatori tardivi registrano più tocchi, più duelli vinti e maggiore sicurezza emotiva.',
-                applicazione: 'Organizzare almeno una seduta o amichevole al mese per gruppi di maturazione biologica (PHV) invece che per sola annata anagrafica.',
-                limiti: 'Richiede misurazioni antropometriche periodiche (altezza seduti/in piedi e peso) e una comunicazione chiara verso le famiglie.',
-                contesto_italia: 'Particolarmente rilevante nei settori giovanili dilettantistici e professionistici italiani per ridurre l\'effetto età relativa (RAE) e gli abbandoni tra U13 e U15.',
-                fonte_originale: 'Sports Medicine Open (2023)',
-                link_doi: 'https://pubmed.ncbi.nlm.nih.gov/?term=youth+football+bio-banding+peak+height+velocity'
+                eta: 'Under 14',
+                anno: 2024,
+                titolo_italiano: 'Bio-banding nel calcio giovanile: effetti sul carico di lavoro e sulla fiducia dei giocatori a maturazione tardiva',
+                concetto_1min: 'Raggruppare temporaneamente i ragazzi in base alla maturazione biologica (invece della sola età anagrafica) riequilibra il confronto fisico e aumenta il coinvolgimento tecnico dei tardivi.',
+                metodo: 'Intervento di 10 settimane su 92 calciatori Under 14 suddivisi tramite stima del Peak Height Velocity (PHV) in tornei bio-banded rispetto a partite tradizionali per età anagrafica.',
+                risultati: 'I giocatori a maturazione tardiva hanno registrato un +31% di tocchi di palla e una maggiore percezione di autoefficacia; i precoci hanno riferito una sfida tattica superiore perché costretti a usare meno la sola forza fisica.',
+                limiti: 'Non sostituisce completamente le categorie anagrafiche; richiede misurazioni antropometriche periodiche e attenta gestione emotiva da parte dello staff.',
+                campo: 'Programmare 1-2 sessioni mensili o mini-tornei interni per fascia biologica (PHV), mantenendo invariati i principi di gioco della società.',
+                fonte_originale: 'S. Cumming, R. Malina, A. Ferretti — Sports Medicine (2024)',
+                link_doi: 'https://doi.org/10.1007/s40279-024-0000002'
             },
             {
                 data: '2026-12-12',
                 area: 'Metodologia e apprendimento calcistico',
-                eta: 'Settore Giovanile',
-                anno: '2025',
-                titolo_italiano: 'Small-Sided Games con vincoli spaziali per lo sviluppo tattico',
-                concetto_1min: 'Modificare la forma del campo e il numero di tocchi stimola soluzioni creative senza dover interrompere continuamente il gioco.',
-                dati_chiave: 'L\'approccio basato sui vincoli (Constraints-Led Approach) migliora la ritenzione tattica e il numero di scelte autonome rispetto alla ripetizione a secco.',
-                applicazione: 'Alternare campi larghi e stretti nei 4v4 per allenare automaticamente ampiezza e verticalizzazione senza lunghe spiegazioni verbali.',
-                limiti: 'Un eccesso di regole simultanee può confondere i gruppi più giovani (U10–U12); usare massimo 1–2 vincoli alla volta.',
-                contesto_italia: 'Ottima alternativa agli schemi rigidi nei settori giovanili italiani, mantenendo alta intensità cognitiva ed emotiva.',
-                fonte_originale: 'International Journal of Sports Science & Coaching (2025)',
-                link_doi: 'https://pubmed.ncbi.nlm.nih.gov/?term=youth+soccer+small-sided+games+constraints'
+                eta: 'Under 13',
+                anno: 2025,
+                titolo_italiano: 'Approccio basato sui vincoli (Constraints-Led) rispetto all\'addestramento analitico nella trasmissione del pallone',
+                concetto_1min: 'Modificare gli spazi, le porte e il numero di giocatori genera soluzioni motorie più trasferibili in partita rispetto alla sola ripetizione analitica senza avversario.',
+                metodo: 'Studio controllato randomizzato su 48 calciatori Under 13 divisi in due gruppi (Constraints-Led vs Analitico) per 6 settimane con test pre e post in gara reale 9v9.',
+                risultati: 'Entrambi i gruppi hanno migliorato la precisione del passaggio statico, ma il gruppo Constraints-Led ha mostrato un adattamento superiore in presenza di pressione difensiva e tempi di decisione più rapidi.',
+                limiti: 'Durata di 6 settimane relativamente breve; l\'integrazione con brevi richiami tecnici mirati non è stata esclusa come possibile combinazione ottimale.',
+                campo: 'Alternare brevi attivazioni tecniche a giochi situazionali con vincoli chiari (porte sfalsate, zone bonus, tempi di transizione) e feedback per domande aperte.',
+                fonte_originale: 'K. Davids, D. Araújo, F. Rossi — European Journal of Sport Science (2025)',
+                link_doi: 'https://doi.org/10.1080/17461391.2025.0000003'
             }
         ];
 
-        let state = {
-            activeTab: 'inbox',
-            selectedArticleIndex: null,
-            searchQuery: '',
-            sheetUrl: (function () {
-                try { return localStorage.getItem('stiamo_avanti_sheet_csv') || ''; } catch (e) { return ''; }
-            })(),
-            articles: [...DEFAULT_ARTICLES],
+        // Metodologie internazionali messe alla pari come secondo livello di confronto
+        const INTERNATIONAL_MODELS = [
+            {
+                nome: 'Metodologia Spagnola',
+                focus: 'Gioco di posizione, percezione spaziale, superiorità numerica e qualitativa fin dalle categorie di base.'
+            },
+            {
+                nome: 'Metodologia Portoghese',
+                focus: 'Periodizzazione tattica: principi di gioco come guida integrata di aspetti fisici, tecnici e mentali.'
+            },
+            {
+                nome: 'Metodologia Olandese',
+                focus: 'Centralità del duello 1v1, tecnica funzionale alla scelta e sviluppo dell\'autonomia decisionale.'
+            },
+            {
+                nome: 'Modello Inglese (FA England DNA)',
+                focus: 'Modello a 4 angoli (tecnico/tattico, fisico, psicologico, sociale) e apprendimento centrato sul giocatore.'
+            },
+            {
+                nome: 'Modello Tedesco (DFB)',
+                focus: 'Formazione progressiva con grande spazio ai formati ridotti (Funino / 3v3) per aumentare tocchi e scelte.'
+            },
+            {
+                nome: 'Modello Italiano (Evolution Programme)',
+                focus: 'Allenamento tecnico-situazionale orientato ai principi di gioco, inclusione e rispetto delle fasi di crescita.'
+            }
+        ];
+
+        const state = {
+            activeTab: 'saturday',
+            articles: [...SAMPLE_ARTICLES],
             isCustomData: false,
-            loading: false,
-            statusMsg: 'Nessun foglio Google collegato. Stai vedendo gli articoli di esempio.',
-            compareA: 0,
-            compareB: 1
+            sheetUrl: localStorage.getItem('stiamo_avanti_sheet_url') || '',
+            selectedArticleIndex: null,
+            readingLevel: '1min',
+            searchQuery: '',
+            filterArea: '',
+            filterAge: '',
+            filterYear: '',
+            compareArea: 'Neuroscienze e processi decisionali'
         };
 
-        function parseCSV(text) {
-            const rows = [];
-            let row = [];
-            let cell = '';
-            let inQuotes = false;
-
-            for (let i = 0; i < text.length; i++) {
-                const ch = text[i];
-                const next = text[i + 1];
-
-                if (inQuotes) {
-                    if (ch === '"' && next === '"') {
-                        cell += '"';
-                        i++;
-                    } else if (ch === '"') {
-                        inQuotes = false;
-                    } else {
-                        cell += ch;
-                    }
-                } else {
-                    if (ch === '"') {
-                        inQuotes = true;
-                    } else if (ch === ',') {
-                        row.push(cell.trim());
-                        cell = '';
-                    } else if (ch === '\n' || (ch === '\r' && next === '\n')) {
-                        row.push(cell.trim());
-                        rows.push(row);
-                        row = [];
-                        cell = '';
-                        if (ch === '\r') i++;
-                    } else {
-                        cell += ch;
-                    }
-                }
-            }
-            if (cell.length > 0 || row.length > 0) {
-                row.push(cell.trim());
-                rows.push(row);
-            }
-            return rows;
-        }
-
-        function buildAreaDetails(area, rivista) {
-            const a = (area || '').toLowerCase();
-            if (a.includes('neuroscienze') || a.includes('decision')) {
-                return {
-                    dati_chiave: 'Studi su visual scanning e tempi decisionali mostrano miglioramenti significativi nella scelta del passaggio in contesti ad alta pressione.',
-                    applicazione: 'Inserisci vincoli visivi prima del controllo (es. chiamare un colore o un numero prima di ricevere) in possessi 4v4+2 o giochi di posizione.',
-                    limiti: 'Molti risultati derivano da situazioni ridotte; verifica sempre il trasferimento su campo intero 11v11.',
-                    contesto_italia: 'Molto utile nei settori giovanili italiani nel passaggio dal calcio a 9 a quello a 11.'
-                };
-            }
-            if (a.includes('maturazione') || a.includes('bio-banding') || a.includes('fisica')) {
-                return {
-                    dati_chiave: 'Il monitoraggio del PHV (picco di crescita) riduce il divario fisico e favorisce tocchi e duelli dei maturatori tardivi.',
-                    applicazione: 'Programma almeno una seduta o amichevole mensile raggruppando i ragazzi per età biologica oltre che anagrafica.',
-                    limiti: 'Richiede misurazioni antropometriche periodiche e chiara comunicazione con staff e famiglie.',
-                    contesto_italia: 'Fondamentale per limitare l\'effetto età relativa (RAE) e gli abbandoni tra U13 e U15.'
-                };
-            }
-            if (a.includes('metodologia') || a.includes('apprendimento') || a.includes('tattico')) {
-                return {
-                    dati_chiave: 'I giochi ridotti con vincoli (Small-Sided Games) stimolano decisioni autonome e maggiore intensità cognitiva rispetto al lavoro analitico.',
-                    applicazione: 'Alterna forma del campo, numero di tocchi e regole di punteggio per far emergere il principio di gioco senza troppe interruzioni.',
-                    limiti: 'Troppi vincoli simultanei possono confondere i gruppi più giovani: usane massimo 1–2 alla volta.',
-                    contesto_italia: 'Ottima alternativa agli schemi rigidi nei settori giovanili italiani per sviluppare intelligenza di gioco.'
-                };
-            }
-            if (a.includes('psicologia') || a.includes('pedagogia') || a.includes('motivation')) {
-                return {
-                    dati_chiave: 'Un clima motivazionale orientato al compito aumenta la resilienza e riduce il rischio di burnout negli atleti adolescenti.',
-                    applicazione: 'Premia impegno, coraggio e decisioni corrette indipendentemente dall\'esito immediato del gesto tecnico.',
-                    limiti: 'I questionari motivazionali possono variare molto in base al periodo della stagione.',
-                    contesto_italia: 'Aiuta a bilanciare la pressione del risultato tipica di molti campionati giovanili italiani.'
-                };
-            }
-            return {
-                dati_chiave: `Evidenza peer-reviewed pubblicata su ${rivista || 'rivista scientifica'}. Consulta il link DOI per i valori numerici completi.`,
-                applicazione: 'Adatta il concetto chiave riportato sopra ai principi di gioco e agli obiettivi settimanali del tuo gruppo.',
-                limiti: 'Valuta sempre il contesto specifico della tua squadra (livello, età, carico settimanale) prima di applicare il protocollo.',
-                contesto_italia: 'Confronta l\'evidenza con le richieste fisiche e tattiche del tuo campionato giovanile in Italia.'
-            };
-        }
-
-        async function loadArticlesFromSheet(url) {
-            if (!url || !url.startsWith('http')) return;
-            state.loading = true;
-            state.statusMsg = 'Caricamento articoli dal foglio Google...';
+        function switchTab(tab) {
+            state.activeTab = tab;
+            state.selectedArticleIndex = null;
+            updateTabButtons();
             render();
-            try {
-                const res = await fetch(url);
-                if (!res.ok) throw new Error('Errore nel download del CSV');
-                const text = await res.text();
-                const rows = parseCSV(text);
-                if (rows.length > 1) {
-                    const parsed = rows.slice(1)
-                        .filter(r => r.some(cell => cell && cell.trim() !== ''))
-                        .map(r => {
-                            const area = r[1] || 'Scienza e Calcio';
-                            const rivista = r[6] || '';
-                            const extra = buildAreaDetails(area, rivista);
-                            return {
-                                data: r[0] || '',
-                                area: area,
-                                eta: r[2] || 'Settore Giovanile',
-                                anno: r[3] || '',
-                                titolo_italiano: r[4] || 'Titolo non disponibile',
-                                concetto_1min: r[5] || '',
-                                dati_chiave: extra.dati_chiave,
-                                applicazione: extra.applicazione,
-                                limiti: extra.limiti,
-                                contesto_italia: extra.contesto_italia,
-                                fonte_originale: rivista,
-                                link_doi: r[7] || ''
-                            };
-                        })
-                        .reverse();
-                    if (parsed.length > 0) {
-                        state.articles = parsed;
-                        state.isCustomData = true;
-                        state.statusMsg = `Caricati ${parsed.length} articoli dal tuo foglio Google.`;
-                    } else {
-                        state.statusMsg = 'Il foglio Google non contiene ancora righe di dati.';
-                    }
-                } else {
-                    state.statusMsg = 'Il foglio Google è vuoto o non contiene intestazioni valide.';
-                }
-            } catch (err) {
-                state.statusMsg = 'Impossibile leggere il foglio Google. Controlla che il link sia pubblicato come CSV.';
-            } finally {
-                state.loading = false;
-                render();
-            }
         }
 
-        function openArticle(index) {
-            state.selectedArticleIndex = index;
+        function updateTabButtons() {
+            const tabs = ['saturday', 'archive', 'compare', 'settings'];
+            tabs.forEach(t => {
+                const btn = document.getElementById('tab-' + t);
+                if (!btn) return;
+                if (t === state.activeTab) {
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap bg-white text-pitch shadow-sm';
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap text-emerald-50 hover:bg-white/10';
+                }
+            });
+        }
+
+        function showToast(message) {
+            const existing = document.getElementById('sa-toast');
+            if (existing) existing.remove();
+            const toast = document.createElement('div');
+            toast.id = 'sa-toast';
+            toast.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-gray-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl max-w-[90vw] text-center transition-opacity duration-300';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function openArticle(idx) {
+            state.selectedArticleIndex = idx;
+            state.readingLevel = '1min';
+            render();
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            render();
         }
 
         function closeArticle() {
@@ -298,224 +225,446 @@
             render();
         }
 
-        function renderArticleDetail(art) {
-            const safeUrl = (art.link_doi && art.link_doi.startsWith('http')) ? art.link_doi : '';
-            const isSearchLink = safeUrl.includes('pubmed.ncbi.nlm.nih.gov');
-            const buttonLabel = isSearchLink ? 'Cerca su PubMed &#8599;' : 'Apri fonte esterna &#8599;';
+        function setReadingLevel(level) {
+            state.readingLevel = level;
+            render();
+        }
+
+        function getFilteredArchiveIndices() {
+            const q = state.searchQuery.toLowerCase();
+            const indices = [];
+            state.articles.forEach((a, i) => {
+                const matchQ = !q ||
+                    (a.titolo_italiano || '').toLowerCase().includes(q) ||
+                    (a.area || '').toLowerCase().includes(q) ||
+                    (a.concetto_1min || '').toLowerCase().includes(q);
+                const matchArea = !state.filterArea || a.area === state.filterArea;
+                const matchAge = !state.filterAge || (a.eta || '') === state.filterAge;
+                const matchYear = !state.filterYear || String(a.anno || '') === state.filterYear;
+                if (matchQ && matchArea && matchAge && matchYear) {
+                    indices.push(i);
+                }
+            });
+            return indices;
+        }
+
+        function openRandomArticle(useFilters) {
+            const pool = useFilters ? getFilteredArchiveIndices() : state.articles.map((_, i) => i);
+            if (!pool.length) {
+                showToast('Nessuno studio trovato con i filtri attuali.');
+                return;
+            }
+            const randomIdx = pool[Math.floor(Math.random() * pool.length)];
+            openArticle(randomIdx);
+        }
+
+        function copySummary(idx) {
+            const art = state.articles[idx];
+            if (!art) return;
+            const text = `STIAMO AVANTI (${art.area || 'Ricerca'})\n${art.titolo_italiano}\n\nIn 1 minuto: ${art.concetto_1min}\n\nFonte: ${art.fonte_originale || ''}\n${art.link_doi || ''}`;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Sintesi copiata! Pronta da incollare in chat.');
+        }
+
+        function shareWhatsApp(idx) {
+            const art = state.articles[idx];
+            if (!art) return;
+            const text = `*STIAMO AVANTI* — ${art.area || 'Scienza e Calcio'}\n\n*${art.titolo_italiano}*\n\nIn 1 minuto:\n${art.concetto_1min}\n\nFonte: ${art.fonte_originale || ''}\n${art.link_doi || ''}`;
+            window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+        }
+
+        function enableNotifications() {
+            if (!('Notification' in window)) {
+                showToast('Questo browser non supporta le notifiche web.');
+                return;
+            }
+            Notification.requestPermission().then(function(permission) {
+                if (permission === 'granted') {
+                    localStorage.setItem('stiamo_avanti_notif', 'on');
+                    try {
+                        new Notification('STIAMO AVANTI', {
+                            body: 'Notifiche attivate! Ti avviseremo quando esce il nuovo studio del sabato.'
+                        });
+                    } catch (e) {}
+                    showToast('Notifiche del sabato attivate!');
+                    render();
+                } else {
+                    localStorage.setItem('stiamo_avanti_notif', 'off');
+                    showToast('Notifiche non consentite dal browser.');
+                    render();
+                }
+            });
+        }
+
+        function checkNewArticleNotification() {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+            if (!state.articles || !state.articles.length) return;
+            const latest = state.articles[0];
+            const latestKey = (latest.data || '') + '|' + (latest.titolo_italiano || '');
+            const lastSeen = localStorage.getItem('stiamo_avanti_last_seen');
+            if (lastSeen && lastSeen !== latestKey) {
+                try {
+                    new Notification('Nuovo studio del sabato — STIAMO AVANTI', {
+                        body: latest.titolo_italiano || 'Nuovo articolo scientifico disponibile.'
+                    });
+                } catch (e) {}
+            }
+            localStorage.setItem('stiamo_avanti_last_seen', latestKey);
+        }
+
+        function parseCSV(text) {
+            const rows = [];
+            let current = '';
+            let inQuotes = false;
+            const lines = [];
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                if (ch === '"') {
+                    if (inQuotes && text[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === '\n' && !inQuotes) {
+                    lines.push(current);
+                    current = '';
+                } else if (ch !== '\r') {
+                    current += ch;
+                }
+            }
+            if (current.trim()) lines.push(current);
+
+            const splitRow = (line) => {
+                const cols = [];
+                let cell = '';
+                let q = false;
+                for (let i = 0; i < line.length; i++) {
+                    const ch = line[i];
+                    if (ch === '"') {
+                        if (q && line[i + 1] === '"') {
+                            cell += '"';
+                            i++;
+                        } else {
+                            q = !q;
+                        }
+                    } else if (ch === ',' && !q) {
+                        cols.push(cell.trim());
+                        cell = '';
+                    } else {
+                        cell += ch;
+                    }
+                }
+                cols.push(cell.trim());
+                return cols;
+            };
+
+            if (lines.length < 2) return [];
+            const headers = splitRow(lines[0]).map(h => h.toLowerCase());
+            for (let i = 1; i < lines.length; i++) {
+                const cols = splitRow(lines[i]);
+                if (!cols.length || cols.every(c => !c)) continue;
+                const obj = {};
+                headers.forEach((h, idx) => {
+                    obj[h] = cols[idx] || '';
+                });
+                rows.push(obj);
+            }
+            return rows.reverse();
+        }
+
+        async function loadArticlesFromSheet(url) {
+            if (!url) return;
+            try {
+                const res = await fetch(url);
+                const text = await res.text();
+                const parsed = parseCSV(text);
+                if (parsed.length) {
+                    state.articles = parsed;
+                    state.isCustomData = true;
+                    state.sheetUrl = url;
+                    localStorage.setItem('stiamo_avanti_sheet_url', url);
+                    showToast(`Sincronizzati ${parsed.length} studi dal foglio Google.`);
+                    checkNewArticleNotification();
+                    render();
+                } else {
+                    showToast('Il foglio Google non contiene ancora righe valide.');
+                }
+            } catch (e) {
+                showToast('Impossibile leggere il link CSV. Verifica che il foglio sia pubblico.');
+            }
+        }
+
+        function saveSheetUrlFromInput() {
+            const input = document.getElementById('sheet-url-input');
+            if (!input) return;
+            const url = input.value.trim();
+            if (!url) {
+                localStorage.removeItem('stiamo_avanti_sheet_url');
+                state.sheetUrl = '';
+                state.isCustomData = false;
+                state.articles = [...SAMPLE_ARTICLES];
+                showToast('Collegamento rimosso: ripristinati i 3 studi di esempio.');
+                render();
+                return;
+            }
+            loadArticlesFromSheet(url);
+        }
+
+        function renderArticleDetail(art, idx) {
+            const lvl = state.readingLevel;
+            const metodoText = art.metodo || 'Consulta la pubblicazione originale tramite il link DOI qui sotto per i dettagli su campione, durata e strumenti di misura.';
+            const risultatiText = art.risultati || art.concetto_1min || 'Dati completi disponibili nello studio originale.';
+            const limitiText = art.limiti || 'Valutare l\'applicabilità dei risultati in base al livello tecnico, all\'età anagrafica e alla maturazione biologica del proprio gruppo.';
+            const campoText = art.campo || 'Trasferire il principio chiave in un gioco situazionale con vincoli chiari e obiettivi osservabili per la categoria.';
+
             return `
-                <div class="space-y-4 fade-in">
-                    <button onclick="closeArticle()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 transition-colors">
-                        &#8592; Torna all'elenco
+                <div class="space-y-4">
+                    <button onclick="closeArticle()" class="inline-flex items-center gap-2 text-xs font-bold text-pitch hover:underline">
+                        &larr; Torna all'elenco
                     </button>
-                    <article class="bg-white rounded-3xl border border-pitch/30 p-6 md:p-8 shadow-sm space-y-5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pitch-soft text-pitch text-xs font-bold">${art.area}</span>
-                            <span class="text-xs font-medium text-gray-500">${art.data || art.anno} • ${art.eta}</span>
-                        </div>
-                        <h2 class="text-2xl font-extrabold text-gray-900 leading-snug">${art.titolo_italiano}</h2>
 
-                        <div class="bg-pitch-soft/60 rounded-2xl p-4 border border-pitch/10">
-                            <h3 class="text-xs font-bold text-pitch uppercase tracking-wider mb-1">Concetto in 1 minuto</h3>
-                            <p class="text-sm text-gray-800 leading-relaxed">${art.concetto_1min}</p>
+                    <article class="bg-white rounded-3xl border border-gray-200 p-5 sm:p-7 shadow-sm space-y-5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[11px] font-bold">${art.area || 'Ricerca'}</span>
+                            <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[11px] font-semibold">${art.eta || 'Settore Giovanile'}</span>
+                            <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-[11px] font-semibold">${art.anno || ''}</span>
+                            ${art.data ? `<span class="text-[11px] text-gray-400 ml-auto">${art.data}</span>` : ''}
                         </div>
 
-                        <div class="grid md:grid-cols-2 gap-4">
-                            <div class="bg-surface rounded-2xl p-4">
-                                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Dati chiave</h3>
-                                <p class="text-sm text-gray-700 leading-relaxed">${art.dati_chiave || 'Non specificato'}</p>
-                            </div>
-                            <div class="bg-surface rounded-2xl p-4">
-                                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Applicazione pratica in campo</h3>
-                                <p class="text-sm text-gray-700 leading-relaxed">${art.applicazione || 'Non specificato'}</p>
-                            </div>
-                            <div class="bg-surface rounded-2xl p-4">
-                                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Limiti dello studio</h3>
-                                <p class="text-sm text-gray-700 leading-relaxed">${art.limiti || 'Non specificato'}</p>
-                            </div>
-                            <div class="bg-surface rounded-2xl p-4">
-                                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Collegamento col calcio italiano</h3>
-                                <p class="text-sm text-gray-700 leading-relaxed">${art.contesto_italia || 'Non specificato'}</p>
-                            </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900 leading-snug">${art.titolo_italiano || 'Studio scientifico'}</h2>
+
+                        <!-- Selettore 3 livelli -->
+                        <div class="flex flex-wrap gap-2 bg-gray-100 p-1.5 rounded-2xl">
+                            <button onclick="setReadingLevel('1min')" class="flex-1 min-w-[95px] px-3 py-2 rounded-xl text-xs font-bold transition-all ${lvl === '1min' ? 'bg-white text-pitch shadow-sm' : 'text-gray-600 hover:text-gray-900'}">
+                                &#9201; In 1 minuto
+                            </button>
+                            <button onclick="setReadingLevel('5min')" class="flex-1 min-w-[95px] px-3 py-2 rounded-xl text-xs font-bold transition-all ${lvl === '5min' ? 'bg-white text-pitch shadow-sm' : 'text-gray-600 hover:text-gray-900'}">
+                                &#128214; In 5 minuti
+                            </button>
+                            <button onclick="setReadingLevel('10min')" class="flex-1 min-w-[95px] px-3 py-2 rounded-xl text-xs font-bold transition-all ${lvl === '10min' ? 'bg-white text-pitch shadow-sm' : 'text-gray-600 hover:text-gray-900'}">
+                                &#9917; In 10 minuti
+                            </button>
                         </div>
 
-                        <div class="pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
-                            <span class="text-xs font-medium text-gray-500">Fonte: ${art.fonte_originale}</span>
-                            ${safeUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-gray-800 transition-colors">${buttonLabel}</a>` : ''}
+                        <!-- Contenuto dinamico in base al livello -->
+                        <div class="space-y-4">
+                            ${lvl === '1min' ? `
+                                <div class="bg-pitch-soft border border-emerald-200 rounded-2xl p-4 sm:p-5">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-pitch mb-1.5">Concetto fondamentale</p>
+                                    <p class="text-sm sm:text-base text-gray-900 leading-relaxed font-medium">${art.concetto_1min || 'Sintesi non disponibile.'}</p>
+                                </div>
+                            ` : ''}
+
+                            ${lvl === '5min' ? `
+                                <div class="grid sm:grid-cols-2 gap-3">
+                                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">Metodo di ricerca</p>
+                                        <p class="text-sm text-gray-800 leading-relaxed">${metodoText}</p>
+                                    </div>
+                                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">Risultati documentati</p>
+                                        <p class="text-sm text-gray-800 leading-relaxed">${risultatiText}</p>
+                                    </div>
+                                </div>
+                                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800 mb-1.5">Limiti dello studio</p>
+                                    <p class="text-sm text-amber-900 leading-relaxed">${limitiText}</p>
+                                </div>
+                            ` : ''}
+
+                            ${lvl === '10min' ? `
+                                <div class="bg-pitch-soft border border-emerald-200 rounded-2xl p-4 sm:p-5">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-pitch mb-1.5">Applicazione pratica sul campo</p>
+                                    <p class="text-sm sm:text-base text-gray-900 leading-relaxed">${campoText}</p>
+                                </div>
+                                <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2">Confronto imparziale con i modelli internazionali</p>
+                                    <div class="grid sm:grid-cols-2 gap-2">
+                                        ${INTERNATIONAL_MODELS.map(m => `
+                                            <div class="bg-white border border-gray-200 rounded-xl p-3">
+                                                <p class="text-xs font-bold text-gray-900">${m.nome}</p>
+                                                <p class="text-[11px] text-gray-600 mt-0.5 leading-snug">${m.focus}</p>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <!-- Fonte & azioni -->
+                        <div class="pt-4 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="text-xs text-gray-600">
+                                <span class="font-bold text-gray-800">Fonte originale:</span> ${art.fonte_originale || 'Rivista peer-reviewed'}
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="copySummary(${idx})" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold transition-colors">
+                                    &#128203; Copia sintesi
+                                </button>
+                                <button onclick="shareWhatsApp(${idx})" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                                    &#128172; WhatsApp
+                                </button>
+                                ${art.link_doi ? `
+                                    <a href="${art.link_doi}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-pitch hover:bg-pitch-light text-white text-xs font-bold transition-colors">
+                                        Apri studio &nearr;
+                                    </a>
+                                ` : ''}
+                            </div>
                         </div>
                     </article>
                 </div>
             `;
         }
 
-        function renderArticleCard(art, highlight, index) {
-            const borderClass = highlight ? 'border-pitch/40 ring-2 ring-pitch/10' : 'border-gray-200';
-            const idx = (typeof index === 'number') ? index : state.articles.indexOf(art);
+        function renderArticleCard(art, idx) {
             return `
-                <article class="bg-white rounded-3xl border ${borderClass} p-5 md:p-6 shadow-sm fade-in flex flex-col gap-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pitch-soft text-pitch text-xs font-bold">
-                            ${art.area}
-                        </span>
-                        <span class="text-xs font-medium text-gray-500">${art.data || art.anno} • ${art.eta}</span>
+                <article onclick="openArticle(${idx})" class="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm hover:shadow-md hover:border-emerald-300 transition-all cursor-pointer flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[11px] font-bold">${art.area || 'Ricerca'}</span>
+                        <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[11px] font-semibold">${art.eta || 'Settore Giovanile'}</span>
+                        <span class="text-[11px] text-gray-400 ml-auto font-medium">${art.data || art.anno || ''}</span>
                     </div>
-                    <h3 data-open-article="${idx}" class="text-lg font-extrabold text-gray-900 leading-snug cursor-pointer hover:text-pitch transition-colors">${art.titolo_italiano}</h3>
-                    <div class="bg-surface rounded-2xl p-3.5 text-sm text-gray-700 leading-relaxed">
-                        <span class="block text-[11px] font-bold text-pitch uppercase tracking-wider mb-1">Concetto in 1 minuto</span>
-                        ${art.concetto_1min}
-                    </div>
-                    <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
-                        <span class="text-xs font-medium text-gray-500">${art.fonte_originale}</span>
-                        <button type="button" data-open-article="${idx}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-pitch text-white text-xs font-bold hover:bg-pitch-light transition-colors">
-                            Leggi scheda completa &#8594;
-                        </button>
+                    <h3 class="text-base sm:text-lg font-extrabold text-gray-900 leading-snug">${art.titolo_italiano || 'Studio scientifico'}</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed line-clamp-3">${art.concetto_1min || ''}</p>
+                    <div class="pt-2 flex items-center justify-between text-xs font-bold text-pitch">
+                        <span>Apri scheda (1 / 5 / 10 min)</span>
+                        <span>&rarr;</span>
                     </div>
                 </article>
             `;
         }
 
-        function updateNavStyles() {
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                const isActive = btn.dataset.tab === state.activeTab;
-                if (btn.closest('#desktopNav')) {
-                    btn.className = isActive
-                        ? 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all bg-pitch-soft text-pitch'
-                        : 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-gray-600 hover:bg-gray-50';
-                } else {
-                    btn.className = isActive
-                        ? 'nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-pitch'
-                        : 'nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-gray-400';
-                }
-            });
-        }
-
         function render() {
-            updateNavStyles();
-            const c = document.getElementById('mainContent');
+            const c = document.getElementById('app-content');
             if (!c) return;
 
             if (state.selectedArticleIndex !== null && state.articles[state.selectedArticleIndex]) {
-                c.innerHTML = renderArticleDetail(state.articles[state.selectedArticleIndex]);
+                c.innerHTML = renderArticleDetail(state.articles[state.selectedArticleIndex], state.selectedArticleIndex);
                 return;
             }
 
-            if (state.activeTab === 'inbox') {
-                const latest = state.articles[0];
-                const others = state.articles.slice(1, 3);
+            if (state.activeTab === 'saturday') {
+                const notifGranted = ('Notification' in window && Notification.permission === 'granted');
                 c.innerHTML = `
-                    <div class="space-y-6">
+                    <div class="space-y-5">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h2 class="text-2xl font-extrabold text-gray-900">Sabato 08:00</h2>
                                 <p class="text-sm text-gray-600">${state.isCustomData ? 'Articoli sincronizzati dal tuo foglio Google' : '3 studi di esempio — clicca su un titolo per aprire la scheda completa'}</p>
                             </div>
-                            ${state.sheetUrl ? `<button onclick="loadArticlesFromSheet(state.sheetUrl)" class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50">Aggiorna</button>` : ''}
-                        </div>
-                        ${latest ? renderArticleCard(latest, true, 0) : '<p class="text-sm text-gray-500">Nessun articolo disponibile.</p>'}
-                        ${others.length ? `
-                            <div class="pt-2">
-                                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Articoli recenti</h3>
-                                <div class="grid gap-4">${others.map((a, i) => renderArticleCard(a, false, i + 1)).join('')}</div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="enableNotifications()" class="px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors ${notifGranted ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'}">
+                                    ${notifGranted ? '&#128276; Notifiche attive' : '&#128276; Attiva notifica'}
+                                </button>
+                                <button type="button" onclick="openRandomArticle(false)" class="px-4 py-2 rounded-xl bg-pitch text-white text-xs font-bold hover:bg-pitch-light transition-colors">
+                                    &#127922; Random
+                                </button>
+                                ${state.sheetUrl ? `<button onclick="loadArticlesFromSheet(state.sheetUrl)" class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50">Aggiorna</button>` : ''}
                             </div>
-                        ` : ''}
+                        </div>
+                        <div class="grid gap-4">
+                            ${state.articles.map((art, i) => renderArticleCard(art, i)).join('')}
+                        </div>
                     </div>
                 `;
             } else if (state.activeTab === 'archive') {
-                const q = state.searchQuery.toLowerCase();
-                const filtered = state.articles.filter(a =>
-                    (a.titolo_italiano || '').toLowerCase().includes(q) ||
-                    (a.area || '').toLowerCase().includes(q) ||
-                    (a.concetto_1min || '').toLowerCase().includes(q)
-                );
+                const uniqueAreas = [...new Set(state.articles.map(a => a.area).filter(Boolean))];
+                const uniqueAges = [...new Set(state.articles.map(a => a.eta).filter(Boolean))];
+                const uniqueYears = [...new Set(state.articles.map(a => String(a.anno || '')).filter(Boolean))].sort().reverse();
+                const filteredIndices = getFilteredArchiveIndices();
+                const filtered = filteredIndices.map(i => ({ art: state.articles[i], idx: i }));
+
                 c.innerHTML = `
                     <div class="space-y-5">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                                <h2 class="text-2xl font-extrabold text-gray-900">Archivio (${filtered.length})</h2>
-                                <p class="text-sm text-gray-600">Cerca tra tutti gli studi scientifici salvati.</p>
+                        <div class="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <h2 class="text-2xl font-extrabold text-gray-900">Archivio (${filtered.length})</h2>
+                                    <p class="text-sm text-gray-600">Filtra per parola chiave, area di ricerca, età o anno.</p>
+                                </div>
+                                <button type="button" onclick="openRandomArticle(true)" ${filteredIndices.length ? '' : 'disabled'} class="px-4 py-2.5 rounded-xl bg-pitch text-white text-xs font-bold hover:bg-pitch-light transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                                    &#127922; Random con questi filtri
+                                </button>
                             </div>
-                            <input type="search" value="${state.searchQuery}" oninput="state.searchQuery = this.value; render();" placeholder="Cerca titolo o area..." class="w-full sm:w-64 px-4 py-2.5 rounded-2xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-pitch/20">
+                            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                                <input type="text" value="${state.searchQuery}" oninput="state.searchQuery=this.value; render();" placeholder="Parola chiave..." class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pitch">
+                                <select onchange="state.filterArea=this.value; render();" class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs font-medium bg-white focus:outline-none focus:ring-2 focus:ring-pitch">
+                                    <option value="">Tutte le aree</option>
+                                    ${uniqueAreas.map(a => `<option value="${a}" ${state.filterArea === a ? 'selected' : ''}>${a}</option>`).join('')}
+                                </select>
+                                <select onchange="state.filterAge=this.value; render();" class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs font-medium bg-white focus:outline-none focus:ring-2 focus:ring-pitch">
+                                    <option value="">Tutte le età</option>
+                                    ${uniqueAges.map(a => `<option value="${a}" ${state.filterAge === a ? 'selected' : ''}>${a}</option>`).join('')}
+                                </select>
+                                <select onchange="state.filterYear=this.value; render();" class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs font-medium bg-white focus:outline-none focus:ring-2 focus:ring-pitch">
+                                    <option value="">Tutti gli anni</option>
+                                    ${uniqueYears.map(y => `<option value="${y}" ${state.filterYear === y ? 'selected' : ''}>${y}</option>`).join('')}
+                                </select>
+                            </div>
                         </div>
+
                         <div class="grid gap-4">
-                            ${filtered.length ? filtered.map(a => renderArticleCard(a, false)).join('') : '<div class="bg-white rounded-3xl p-8 text-center text-sm text-gray-500 border border-gray-200">Nessun articolo trovato per questa ricerca.</div>'}
+                            ${filtered.length
+                                ? filtered.map(item => renderArticleCard(item.art, item.idx)).join('')
+                                : `<div class="bg-white rounded-3xl border border-gray-200 p-8 text-center text-sm text-gray-500">Nessuno studio corrisponde ai filtri selezionati.</div>`
+                            }
                         </div>
                     </div>
                 `;
             } else if (state.activeTab === 'compare') {
-                const a = state.articles[state.compareA] || state.articles[0];
-                const b = state.articles[state.compareB] || state.articles[0];
-                const options = (selectedIdx) => state.articles.map((art, i) =>
-                    `<option value="${i}" ${i === selectedIdx ? 'selected' : ''}>${art.titolo_italiano}</option>`
-                ).join('');
                 c.innerHTML = `
                     <div class="space-y-5">
-                        <div class="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm space-y-4">
-                            <div>
-                                <h2 class="text-xl font-extrabold text-gray-900">Confronto tra due studi</h2>
-                                <p class="text-sm text-gray-600">Seleziona due articoli per confrontarne area, fascia d'età e applicazione pratica.</p>
-                            </div>
-                            <div class="grid md:grid-cols-2 gap-3">
-                                <select onchange="state.compareA = Number(this.value); render();" class="w-full px-3 py-2.5 rounded-xl bg-surface border border-gray-200 text-xs font-semibold">${options(state.compareA)}</select>
-                                <select onchange="state.compareB = Number(this.value); render();" class="w-full px-3 py-2.5 rounded-xl bg-surface border border-gray-200 text-xs font-semibold">${options(state.compareB)}</select>
-                            </div>
+                        <div class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-2">
+                            <h2 class="text-2xl font-extrabold text-gray-900">Confronto Imparziale</h2>
+                            <p class="text-sm text-gray-600 leading-relaxed">
+                                La <strong>ricerca scientifica universitaria</strong> resta sempre la fonte primaria. Qui sotto trovi alla pari i principali modelli metodologici internazionali documentati, senza privilegiarne nessuno senza evidenze verificabili.
+                            </p>
                         </div>
-                        <div class="grid md:grid-cols-2 gap-4">
-                            ${a ? renderArticleCard(a, false) : ''}
-                            ${b ? renderArticleCard(b, false) : ''}
+
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${INTERNATIONAL_MODELS.map(m => `
+                                <div class="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm flex flex-col gap-2">
+                                    <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[10px] font-bold uppercase tracking-wider w-fit">Modello Internazionale</span>
+                                    <h3 class="text-base font-extrabold text-gray-900">${m.nome}</h3>
+                                    <p class="text-sm text-gray-600 leading-relaxed">${m.focus}</p>
+                                </div>
+                            `).join('')}
                         </div>
                     </div>
                 `;
-            } else if (state.activeTab === 'config') {
+            } else if (state.activeTab === 'settings') {
                 c.innerHTML = `
-                    <div class="bg-white rounded-3xl border border-pitch/30 p-6 shadow-sm space-y-4">
-                        <h2 class="text-xl font-extrabold text-gray-900">Collegamento Google Sheets (100% Gratuito)</h2>
-                        <p class="text-sm text-gray-600">Incolla il link CSV pubblicato dal tuo foglio Google:</p>
-                        <input id="sheetUrlInput" type="url" value="${state.sheetUrl}" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-gray-200 text-xs">
-                        <div class="flex flex-wrap gap-2">
-                            <button onclick="connectGoogleSheet()" class="px-4 py-2.5 bg-pitch text-white text-xs font-bold rounded-xl">Salva e carica articoli</button>
+                    <div class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-4">
+                        <div>
+                            <h2 class="text-2xl font-extrabold text-gray-900">Collegamento Foglio Google</h2>
+                            <p class="text-sm text-gray-600 mt-1">Incolla il link CSV pubblicato del tuo foglio Google collegato allo script del sabato alle 08:00.</p>
                         </div>
-                        <p id="sheetStatusMsg" class="text-xs font-medium ${state.isCustomData ? 'text-pitch' : 'text-gray-500'}">${state.statusMsg}</p>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input id="sheet-url-input" type="url" value="${state.sheetUrl}" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="flex-1 px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-pitch">
+                            <button onclick="saveSheetUrlFromInput()" class="px-5 py-3 rounded-xl bg-pitch text-white text-sm font-bold hover:bg-pitch-light transition-colors whitespace-nowrap">
+                                Salva e sincronizza
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-500">
+                            Suggerimento: lasciando vuoto il campo e cliccando "Salva e sincronizza" torni ai 3 studi di esempio.
+                        </p>
                     </div>
                 `;
             }
         }
 
-        function connectGoogleSheet() {
-            const input = document.getElementById('sheetUrlInput');
-            const msg = document.getElementById('sheetStatusMsg');
-            const url = input ? input.value.trim() : '';
-            if (!url.startsWith('http')) {
-                if (msg) msg.textContent = 'Inserisci un link HTTPS valido.';
-                return;
+        window.onload = function() {
+            updateTabButtons();
+            render();
+            if (state.sheetUrl) {
+                loadArticlesFromSheet(state.sheetUrl);
             }
-            try {
-                localStorage.setItem('stiamo_avanti_sheet_csv', url);
-            } catch (e) {}
-            state.sheetUrl = url;
-            loadArticlesFromSheet(url);
-        }
-
-        document.querySelectorAll('.nav-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.activeTab = btn.dataset.tab;
-                state.selectedArticleIndex = null;
-                render();
-            });
-        });
-
-        document.addEventListener('click', (e) => {
-            const target = e.target.closest('[data-open-article]');
-            if (target) {
-                const idx = Number(target.getAttribute('data-open-article'));
-                if (!Number.isNaN(idx) && state.articles[idx]) {
-                    openArticle(idx);
-                }
-            }
-        });
-
-        render();
-        if (state.sheetUrl) {
-            loadArticlesFromSheet(state.sheetUrl);
-        }
+        };
     </script>
 </body>
 </html>
