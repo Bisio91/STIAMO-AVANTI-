@@ -543,8 +543,8 @@
                                 <button type="button" onclick="enableNotifications()" class="px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors ${notifGranted ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'}">
                                     ${notifGranted ? '&#128276; Notifiche attive' : '&#128276; Attiva notifica'}
                                 </button>
-                                <button type="button" onclick="openRandomArticle(false)" class="px-4 py-2 rounded-xl bg-pitch text-white text-xs font-bold hover:bg-pitch-light transition-colors">
-                                    &#127922; Random
+                                <button type="button" onclick="openDailyRandomStudy()" class="px-4 py-2 rounded-xl bg-pitch text-white text-xs font-bold hover:bg-pitch-light transition-colors">
+                                    &#127922; Studio del giorno
                                 </button>
                                 ${state.sheetUrl ? `<button onclick="loadArticlesFromSheet(state.sheetUrl)" class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50">Aggiorna</button>` : ''}
                             </div>
