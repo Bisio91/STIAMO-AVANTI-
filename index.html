@@ -280,152 +280,93 @@
 
         function getSafeStudyUrl(art) {
             const raw = String((art && art.link_doi) || '').trim();
-            if (/^https?:\/\//i.test(raw) && !raw.includes('000000')) {
+            // Accetta un link diretto solo se è un URL valido e, nel caso di doi.org, se il DOI è reale (10.xxxx/...)
+            const isValidDoi = /^https?:\/\/(dx\.)?doi\.org\/10\.\d{4,9}\/\S+$/i.test(raw) && !raw.includes('000000');
+            const isOtherValidUrl = /^https?:\/\//i.test(raw) && !/doi\.org/i.test(raw) && !raw.includes('000000');
+            if (isValidDoi || isOtherValidUrl) {
                 return raw;
             }
             const query = encodeURIComponent((art && art.titolo_italiano) || (art && art.area) || 'youth soccer');
             return 'https://pubmed.ncbi.nlm.nih.gov/?term=' + query;
         }
 
-        function copySummary(idx) {
-            const art = state.articles[idx];
-            if (!art) return;
-            const text = `STIAMO AVANTI (${art.area || 'Ricerca'})\n${art.titolo_italiano}\n\nIn 1 minuto: ${art.concetto_1min}\n\nFonte: ${art.fonte_originale || ''}\n${art.link_doi || ''}`;
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            showToast('Sintesi copiata! Pronta da incollare in chat.');
-        }
+        async function openDailyRandomStudy() {
+            const today = new Date().toISOString().slice(0, 10);
+            const savedDate = localStorage.getItem('stiamo_avanti_daily_date');
+            const savedStudyRaw = localStorage.getItem('stiamo_avanti_daily_study');
 
-        function shareWhatsApp(idx) {
-            const art = state.articles[idx];
-            if (!art) return;
-            const text = `*STIAMO AVANTI* — ${art.area || 'Scienza e Calcio'}\n\n*${art.titolo_italiano}*\n\nIn 1 minuto:\n${art.concetto_1min}\n\nFonte: ${art.fonte_originale || ''}\n${art.link_doi || ''}`;
-            window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
-        }
-
-        function enableNotifications() {
-            if (!('Notification' in window)) {
-                showToast('Questo browser non supporta le notifiche web.');
-                return;
-            }
-            Notification.requestPermission().then(function(permission) {
-                if (permission === 'granted') {
-                    localStorage.setItem('stiamo_avanti_notif', 'on');
-                    try {
-                        new Notification('STIAMO AVANTI', {
-                            body: 'Notifiche attivate! Ti avviseremo quando esce il nuovo studio del sabato.'
-                        });
-                    } catch (e) {}
-                    showToast('Notifiche del sabato attivate!');
-                    render();
-                } else {
-                    localStorage.setItem('stiamo_avanti_notif', 'off');
-                    showToast('Notifiche non consentite dal browser.');
-                    render();
-                }
-            });
-        }
-
-        function checkNewArticleNotification() {
-            if (!('Notification' in window) || Notification.permission !== 'granted') return;
-            if (!state.articles || !state.articles.length) return;
-            const latest = state.articles[0];
-            const latestKey = (latest.data || '') + '|' + (latest.titolo_italiano || '');
-            const lastSeen = localStorage.getItem('stiamo_avanti_last_seen');
-            if (lastSeen && lastSeen !== latestKey) {
+            // Se esiste già lo studio del giorno per oggi, lo riapre subito senza richiamare la rete
+            if (savedDate === today && savedStudyRaw) {
                 try {
-                    new Notification('Nuovo studio del sabato — STIAMO AVANTI', {
-                        body: latest.titolo_italiano || 'Nuovo articolo scientifico disponibile.'
-                    });
+                    const cached = JSON.parse(savedStudyRaw);
+                    if (cached && cached.titolo_italiano) {
+                        state.articles = [cached, ...state.articles.filter(a => a.link_doi !== cached.link_doi)];
+                        openArticle(0);
+                        showToast('Ecco lo studio del giorno di oggi.');
+                        return;
+                    }
                 } catch (e) {}
             }
-            localStorage.setItem('stiamo_avanti_last_seen', latestKey);
-        }
 
-        function parseCSV(text) {
-            const rows = [];
-            let current = '';
-            let inQuotes = false;
-            const lines = [];
-            for (let i = 0; i < text.length; i++) {
-                const ch = text[i];
-                if (ch === '"') {
-                    if (inQuotes && text[i + 1] === '"') {
-                        current += '"';
-                        i++;
-                    } else {
-                        inQuotes = !inQuotes;
-                    }
-                } else if (ch === '\n' && !inQuotes) {
-                    lines.push(current);
-                    current = '';
-                } else if (ch !== '\r') {
-                    current += ch;
-                }
-            }
-            if (current.trim()) lines.push(current);
-
-            const splitRow = (line) => {
-                const cols = [];
-                let cell = '';
-                let q = false;
-                for (let i = 0; i < line.length; i++) {
-                    const ch = line[i];
-                    if (ch === '"') {
-                        if (q && line[i + 1] === '"') {
-                            cell += '"';
-                            i++;
-                        } else {
-                            q = !q;
-                        }
-                    } else if (ch === ',' && !q) {
-                        cols.push(cell.trim());
-                        cell = '';
-                    } else {
-                        cell += ch;
-                    }
-                }
-                cols.push(cell.trim());
-                return cols;
-            };
-
-            if (lines.length < 2) return [];
-            const headers = splitRow(lines[0]).map(h => h.toLowerCase());
-            for (let i = 1; i < lines.length; i++) {
-                const cols = splitRow(lines[i]);
-                if (!cols.length || cols.every(c => !c)) continue;
-                const obj = {};
-                headers.forEach((h, idx) => {
-                    obj[h] = cols[idx] || '';
-                });
-                rows.push(obj);
-            }
-            return rows.reverse();
-        }
-
-        async function loadArticlesFromSheet(url) {
-            if (!url) return;
+            showToast('Cerco un nuovo studio peer-reviewed su CrossRef...');
             try {
+                const queries = [
+                    'youth soccer decision making visual scanning',
+                    'youth football bio-banding peak height velocity',
+                    'youth soccer small-sided games constraints led',
+                    'youth football academy motivation burnout',
+                    'youth soccer talent identification relative age effect'
+                ];
+                const q = queries[Math.floor(Math.random() * queries.length)];
+                const url = 'https://api.crossref.org/works?query.bibliographic=' +
+                    encodeURIComponent(q) +
+                    '&filter=from-pub-date:2022-01-01,type:journal-article&sort=relevance&order=desc&rows=20';
+
                 const res = await fetch(url);
-                const text = await res.text();
-                const parsed = parseCSV(text);
-                if (parsed.length) {
-                    state.articles = parsed;
-                    state.isCustomData = true;
-                    state.sheetUrl = url;
-                    localStorage.setItem('stiamo_avanti_sheet_url', url);
-                    showToast(`Sincronizzati ${parsed.length} studi dal foglio Google.`);
-                    checkNewArticleNotification();
-                    render();
-                } else {
-                    showToast('Il foglio Google non contiene ancora righe valide.');
+                const data = await res.json();
+                const items = (data && data.message && data.message.items) ? data.message.items : [];
+
+                let found = null;
+                for (let i = 0; i < items.length; i++) {
+                    const item = items[i];
+                    const doi = String(item.DOI || '').trim();
+                    if (!/^10\.\d{4,9}\/\S+$/.test(doi)) continue;
+                    const t = (item.title && item.title[0] ? item.title[0] : '').toLowerCase();
+                    if (/\b(soccer|football|futsal|goalkeeper)\b/.test(t) && !/\b(nfl|american football|rugby|basketball)\b/.test(t)) {
+                        found = item;
+                        break;
+                    }
                 }
-            } catch (e) {
-                showToast('Impossibile leggere il link CSV. Verifica che il foglio sia pubblico.');
+
+                if (!found) {
+                    showToast('Nessun nuovo studio idoneo trovato al momento. Riprova tra poco.');
+                    return;
+                }
+
+                const titolo = (found.title && found.title[0]) ? found.title[0] : 'Studio scientifico';
+                const rivista = (found['container-title'] && found['container-title'][0]) ? found['container-title'][0] : 'Rivista peer-reviewed';
+                const anno = (found.published && found.published['date-parts'] && found.published['date-parts'][0])
+                    ? found.published['date-parts'][0][0]
+                    : new Date().getFullYear();
+                const rawAbs = found.abstract ? String(found.abstract).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '';
+                const dailyArticle = {
+                    data: today,
+                    area: 'Studio del giorno',
+                    eta: 'Settore Giovanile',
+                    anno: anno,
+                    titolo_italiano: titolo,
+                    concetto_1min: rawAbs ? rawAbs.slice(0, 400) + (rawAbs.length > 400 ? '...' : '') : 'Studio peer-reviewed pubblicato su ' + rivista + ' (' + anno + '). Apri il link DOI verificato per leggere l\'articolo completo.',
+                    fonte_originale: rivista + ' (' + anno + ')',
+                    link_doi: 'https://doi.org/' + String(found.DOI).trim()
+                };
+
+                localStorage.setItem('stiamo_avanti_daily_date', today);
+                localStorage.setItem('stiamo_avanti_daily_study', JSON.stringify(dailyArticle));
+                state.articles = [dailyArticle, ...state.articles.filter(a => a.link_doi !== dailyArticle.link_doi)];
+                openArticle(0);
+                showToast('Studio del giorno caricato da CrossRef!');
+            } catch (err) {
+                showToast('Connessione non riuscita: riprova tra poco.');
             }
         }
 
