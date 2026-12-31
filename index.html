@@ -99,7 +99,10 @@
                 anno: '2024',
                 titolo_italiano: 'Visual scanning e rapidità decisionale nei giovani centrocampisti',
                 concetto_1min: 'Aumentare la frequenza di osservazione prima della ricezione riduce i tempi di esecuzione del passaggio in spazi stretti.',
-                applicazione: 'Inserire vincoli visivi prima del controllo (es. chiamare il colore di un cono o il numero di un compagno libero prima di ricevere palla).',
+                dati_chiave: 'I giocatori che effettuano almeno 0.5 esplorazioni visive al secondo prima del controllo completano il 18–24% di passaggi progressivi in più.',
+                applicazione: 'Inserire vincoli visivi prima del controllo (es. chiamare il colore di un cono o il numero di un compagno libero prima di ricevere palla) in esercitazioni 4v4+2 o possessi direzionali.',
+                limiti: 'La maggior parte degli studi misura l\'esplorazione in partite ridotte; l\'efficacia va verificata anche su campo intero 11v11 sotto fatica.',
+                contesto_italia: 'Utile soprattutto nel passaggio da calcio a 9 a calcio a 11, dove in Italia aumenta bruscamente la pressione spazio-temporale sul mediano.',
                 fonte_originale: 'Journal of Sports Sciences (2024)',
                 link_doi: 'https://pubmed.ncbi.nlm.nih.gov/?term=youth+soccer+visual+scanning+decision+making'
             },
@@ -110,7 +113,10 @@
                 anno: '2023',
                 titolo_italiano: 'Bio-banding: raggruppare per età biologica riduce il divario fisico',
                 concetto_1min: 'I tornei divisi per maturazione fisica permettono ai giocatori tardivi di esprimere meglio qualità tecnica e leadership.',
-                applicazione: 'Organizzare almeno una seduta o amichevole al mese per gruppi di maturazione biologica (PHV) invece che per sola annata.',
+                dati_chiave: 'Nei raggruppamenti per PHV (Peak Height Velocity), i maturatori tardivi registrano più tocchi, più duelli vinti e maggiore sicurezza emotiva.',
+                applicazione: 'Organizzare almeno una seduta o amichevole al mese per gruppi di maturazione biologica (PHV) invece che per sola annata anagrafica.',
+                limiti: 'Richiede misurazioni antropometriche periodiche (altezza seduti/in piedi e peso) e una comunicazione chiara verso le famiglie.',
+                contesto_italia: 'Particolarmente rilevante nei settori giovanili dilettantistici e professionistici italiani per ridurre l\'effetto età relativa (RAE) e gli abbandoni tra U13 e U15.',
                 fonte_originale: 'Sports Medicine Open (2023)',
                 link_doi: 'https://pubmed.ncbi.nlm.nih.gov/?term=youth+football+bio-banding+peak+height+velocity'
             },
@@ -121,7 +127,10 @@
                 anno: '2025',
                 titolo_italiano: 'Small-Sided Games con vincoli spaziali per lo sviluppo tattico',
                 concetto_1min: 'Modificare la forma del campo e il numero di tocchi stimola soluzioni creative senza dover interrompere continuamente il gioco.',
-                applicazione: 'Alternare campi larghi e stretti nei 4v4 per allenare automaticamente ampiezza e verticalizzazione senza lunghe spiegazioni.',
+                dati_chiave: 'L\'approccio basato sui vincoli (Constraints-Led Approach) migliora la ritenzione tattica e il numero di scelte autonome rispetto alla ripetizione a secco.',
+                applicazione: 'Alternare campi larghi e stretti nei 4v4 per allenare automaticamente ampiezza e verticalizzazione senza lunghe spiegazioni verbali.',
+                limiti: 'Un eccesso di regole simultanee può confondere i gruppi più giovani (U10–U12); usare massimo 1–2 vincoli alla volta.',
+                contesto_italia: 'Ottima alternativa agli schemi rigidi nei settori giovanili italiani, mantenendo alta intensità cognitiva ed emotiva.',
                 fonte_originale: 'International Journal of Sports Science & Coaching (2025)',
                 link_doi: 'https://pubmed.ncbi.nlm.nih.gov/?term=youth+soccer+small-sided+games+constraints'
             }
@@ -129,6 +138,7 @@
 
         let state = {
             activeTab: 'inbox',
+            selectedArticleIndex: null,
             searchQuery: '',
             sheetUrl: '',
             articles: [...DEFAULT_ARTICLES],
@@ -199,34 +209,95 @@
                             anno: r[3] || '',
                             titolo_italiano: r[4] || 'Titolo non disponibile',
                             concetto_1min: r[5] || '',
-                            applicazione: 'Consulta lo studio originale tramite il pulsante qui sotto per adattare il protocollo al tuo gruppo.',
+                            dati_chiave: 'Consulta la fonte originale per i dati numerici completi dello studio.',
+                            applicazione: 'Adatta l\'evidenza riportata nel concetto chiave ai principi di gioco del tuo gruppo.',
+                            limiti: 'Scheda sintetica importata automaticamente dal tuo foglio Google.',
+                            contesto_italia: 'Verifica l\'applicabilità in base al livello del tuo campionato e all\'età biologica del gruppo.',
                             fonte_originale: r[6] || '',
                             link_doi: r[7] || ''
                         }))
                         .reverse();
                     if (parsed.length > 0) {
                         state.articles = parsed;
-                        state.compareA = 0;
-                        state.compareB = parsed.length > 1 ? 1 : 0;
                         state.isCustomData = true;
-                        state.statusMsg = 'Caricati ' + parsed.length + ' articoli dal tuo foglio Google!';
+                        state.statusMsg = `Caricati ${parsed.length} articoli dal tuo foglio Google.`;
                     } else {
-                        state.statusMsg = 'Il foglio Google è collegato ma non contiene ancora righe.';
+                        state.statusMsg = 'Il foglio Google non contiene ancora righe di dati.';
                     }
+                } else {
+                    state.statusMsg = 'Il foglio Google è vuoto o non contiene intestazioni valide.';
                 }
             } catch (err) {
-                state.statusMsg = 'Impossibile leggere il link CSV. Assicurati di aver pubblicato il foglio sul web come CSV.';
+                state.statusMsg = 'Impossibile leggere il foglio Google. Controlla che il link sia pubblicato come CSV.';
             } finally {
                 state.loading = false;
                 render();
             }
         }
 
-        function renderArticleCard(art, highlight) {
+        function openArticle(index) {
+            state.selectedArticleIndex = index;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        }
+
+        function closeArticle() {
+            state.selectedArticleIndex = null;
+            render();
+        }
+
+        function renderArticleDetail(art) {
             const safeUrl = (art.link_doi && art.link_doi.startsWith('http')) ? art.link_doi : '';
             const isSearchLink = safeUrl.includes('pubmed.ncbi.nlm.nih.gov');
-            const buttonLabel = isSearchLink ? 'Cerca su PubMed &#8599;' : 'Apri studio (DOI) &#8599;';
+            const buttonLabel = isSearchLink ? 'Cerca su PubMed &#8599;' : 'Apri fonte esterna &#8599;';
+            return `
+                <div class="space-y-4 fade-in">
+                    <button onclick="closeArticle()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 transition-colors">
+                        &#8592; Torna all'elenco
+                    </button>
+                    <article class="bg-white rounded-3xl border border-pitch/30 p-6 md:p-8 shadow-sm space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pitch-soft text-pitch text-xs font-bold">${art.area}</span>
+                            <span class="text-xs font-medium text-gray-500">${art.data || art.anno} • ${art.eta}</span>
+                        </div>
+                        <h2 class="text-2xl font-extrabold text-gray-900 leading-snug">${art.titolo_italiano}</h2>
+
+                        <div class="bg-pitch-soft/60 rounded-2xl p-4 border border-pitch/10">
+                            <h3 class="text-xs font-bold text-pitch uppercase tracking-wider mb-1">Concetto in 1 minuto</h3>
+                            <p class="text-sm text-gray-800 leading-relaxed">${art.concetto_1min}</p>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-surface rounded-2xl p-4">
+                                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Dati chiave</h3>
+                                <p class="text-sm text-gray-700 leading-relaxed">${art.dati_chiave || 'Non specificato'}</p>
+                            </div>
+                            <div class="bg-surface rounded-2xl p-4">
+                                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Applicazione pratica in campo</h3>
+                                <p class="text-sm text-gray-700 leading-relaxed">${art.applicazione || 'Non specificato'}</p>
+                            </div>
+                            <div class="bg-surface rounded-2xl p-4">
+                                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Limiti dello studio</h3>
+                                <p class="text-sm text-gray-700 leading-relaxed">${art.limiti || 'Non specificato'}</p>
+                            </div>
+                            <div class="bg-surface rounded-2xl p-4">
+                                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Collegamento col calcio italiano</h3>
+                                <p class="text-sm text-gray-700 leading-relaxed">${art.contesto_italia || 'Non specificato'}</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+                            <span class="text-xs font-medium text-gray-500">Fonte: ${art.fonte_originale}</span>
+                            ${safeUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-gray-800 transition-colors">${buttonLabel}</a>` : ''}
+                        </div>
+                    </article>
+                </div>
+            `;
+        }
+
+        function renderArticleCard(art, highlight, index) {
             const borderClass = highlight ? 'border-pitch/40 ring-2 ring-pitch/10' : 'border-gray-200';
+            const idx = (typeof index === 'number') ? index : state.articles.indexOf(art);
             return `
                 <article class="bg-white rounded-3xl border ${borderClass} p-5 md:p-6 shadow-sm fade-in flex flex-col gap-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -235,18 +306,16 @@
                         </span>
                         <span class="text-xs font-medium text-gray-500">${art.data || art.anno} • ${art.eta}</span>
                     </div>
-                    <h3 class="text-lg font-extrabold text-gray-900 leading-snug">${art.titolo_italiano}</h3>
+                    <h3 onclick="openArticle(${idx})" class="text-lg font-extrabold text-gray-900 leading-snug cursor-pointer hover:text-pitch transition-colors">${art.titolo_italiano}</h3>
                     <div class="bg-surface rounded-2xl p-3.5 text-sm text-gray-700 leading-relaxed">
                         <span class="block text-[11px] font-bold text-pitch uppercase tracking-wider mb-1">Concetto in 1 minuto</span>
                         ${art.concetto_1min}
                     </div>
-                    ${art.applicazione ? `
-                    <div class="text-sm text-gray-600 leading-relaxed px-1">
-                        <span class="font-bold text-gray-800">Applicazione sul campo:</span> ${art.applicazione}
-                    </div>` : ''}
                     <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
                         <span class="text-xs font-medium text-gray-500">${art.fonte_originale}</span>
-                        ${safeUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pitch text-white text-xs font-bold hover:bg-pitch-light transition-colors">${buttonLabel}</a>` : ''}
+                        <button onclick="openArticle(${idx})" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-pitch text-white text-xs font-bold hover:bg-pitch-light transition-colors">
+                            Leggi scheda completa &#8594;
+                        </button>
                     </div>
                 </article>
             `;
@@ -272,6 +341,11 @@
             const c = document.getElementById('mainContent');
             if (!c) return;
 
+            if (state.selectedArticleIndex !== null && state.articles[state.selectedArticleIndex]) {
+                c.innerHTML = renderArticleDetail(state.articles[state.selectedArticleIndex]);
+                return;
+            }
+
             if (state.activeTab === 'inbox') {
                 const latest = state.articles[0];
                 const others = state.articles.slice(1, 3);
@@ -280,15 +354,15 @@
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h2 class="text-2xl font-extrabold text-gray-900">Sabato 08:00</h2>
-                                <p class="text-sm text-gray-600">${state.isCustomData ? 'Articoli sincronizzati dal tuo foglio Google' : '3 studi di esempio — collega il tuo foglio Google in Configurazione'}</p>
+                                <p class="text-sm text-gray-600">${state.isCustomData ? 'Articoli sincronizzati dal tuo foglio Google' : '3 studi di esempio — clicca su un titolo per aprire la scheda completa'}</p>
                             </div>
                             ${state.sheetUrl ? `<button onclick="loadArticlesFromSheet(state.sheetUrl)" class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50">Aggiorna</button>` : ''}
                         </div>
-                        ${latest ? renderArticleCard(latest, true) : '<p class="text-sm text-gray-500">Nessun articolo disponibile.</p>'}
+                        ${latest ? renderArticleCard(latest, true, 0) : '<p class="text-sm text-gray-500">Nessun articolo disponibile.</p>'}
                         ${others.length ? `
                             <div class="pt-2">
                                 <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Articoli recenti</h3>
-                                <div class="grid gap-4">${others.map(a => renderArticleCard(a, false)).join('')}</div>
+                                <div class="grid gap-4">${others.map((a, i) => renderArticleCard(a, false, i + 1)).join('')}</div>
                             </div>
                         ` : ''}
                     </div>
@@ -371,6 +445,7 @@
         document.querySelectorAll('.nav-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 state.activeTab = btn.dataset.tab;
+                state.selectedArticleIndex = null;
                 render();
             });
         });
