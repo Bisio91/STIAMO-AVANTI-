@@ -299,7 +299,7 @@
             if (savedDate === today && savedStudyRaw) {
                 try {
                     const cached = JSON.parse(savedStudyRaw);
-                    if (cached && cached.titolo_italiano) {
+                    if (cached && cached.titolo_italiano && cached.metodo) {
                         state.articles = [cached, ...state.articles.filter(a => a.link_doi !== cached.link_doi)];
                         openArticle(0);
                         showToast('Ecco lo studio del giorno di oggi.');
@@ -308,55 +308,128 @@
                 } catch (e) {}
             }
 
-            showToast('Cerco un nuovo studio peer-reviewed su CrossRef...');
+            showToast('Seleziono e traduco uno studio di alto livello da riviste peer-reviewed...');
             try {
-                const queries = [
-                    'youth soccer decision making visual scanning',
-                    'youth football bio-banding peak height velocity',
-                    'youth soccer small-sided games constraints led',
-                    'youth football academy motivation burnout',
-                    'youth soccer talent identification relative age effect'
+                // Traduce automaticamente dall'inglese all'italiano (endpoint gratuito MyMemory)
+                async function translateToIT(text) {
+                    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+                    if (!clean) return '';
+                    try {
+                        const res = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(clean.slice(0, 480)) + '&langpair=en|it');
+                        const json = await res.json();
+                        if (json && json.responseData && json.responseData.translatedText) {
+                            return json.responseData.translatedText;
+                        }
+                    } catch (e) {}
+                    return clean;
+                }
+
+                const topics = [
+                    { area: 'Neuroscienze e processi decisionali', q: 'youth soccer decision making visual scanning' },
+                    { area: 'Preparazione fisica e maturazione biologica', q: 'youth football bio-banding peak height velocity' },
+                    { area: 'Metodologia e apprendimento calcistico', q: 'youth soccer small-sided games constraints led' },
+                    { area: 'Psicologia e pedagogia sportiva', q: 'youth football academy motivation burnout' },
+                    { area: 'Talent identification', q: 'youth soccer talent identification relative age effect' },
+                    { area: 'Sviluppo tecnico e tattico', q: 'youth soccer tactical development academy' }
                 ];
-                const q = queries[Math.floor(Math.random() * queries.length)];
+                const topic = topics[Math.floor(Math.random() * topics.length)];
+
+                // Elenco di riviste scientifiche di alto livello nel calcio e nelle scienze dello sport
+                const topJournals = [
+                    'journal of sports sciences',
+                    'sports medicine',
+                    'european journal of sport science',
+                    'science and medicine in football',
+                    'international journal of sports physiology',
+                    'psychology of sport and exercise',
+                    'frontiers in psychology',
+                    'frontiers in sports',
+                    'biology of sport',
+                    'scandinavian journal of medicine'
+                ];
+
                 const url = 'https://api.crossref.org/works?query.bibliographic=' +
-                    encodeURIComponent(q) +
-                    '&filter=from-pub-date:2022-01-01,type:journal-article&sort=relevance&order=desc&rows=20';
+                    encodeURIComponent(topic.q) +
+                    '&filter=from-pub-date:2022-01-01,type:journal-article&sort=is-referenced-by-count&order=desc&rows=30';
 
                 const res = await fetch(url);
                 const data = await res.json();
                 const items = (data && data.message && data.message.items) ? data.message.items : [];
 
                 let found = null;
+                let fallbackFound = null;
                 for (let i = 0; i < items.length; i++) {
                     const item = items[i];
                     const doi = String(item.DOI || '').trim();
                     if (!/^10\.\d{4,9}\/\S+$/.test(doi)) continue;
                     const t = (item.title && item.title[0] ? item.title[0] : '').toLowerCase();
-                    if (/\b(soccer|football|futsal|goalkeeper)\b/.test(t) && !/\b(nfl|american football|rugby|basketball)\b/.test(t)) {
+                    const j = (item['container-title'] && item['container-title'][0] ? item['container-title'][0] : '').toLowerCase();
+                    const isSoccer = /\b(soccer|football|futsal|goalkeeper|striker|midfielder|defender)\b/.test(t + ' ' + j);
+                    const isOtherSport = /\b(nfl|american football|rugby|basketball|tennis|volleyball|baseball|hockey)\b/.test(t + ' ' + j);
+                    if (!isSoccer || isOtherSport) continue;
+
+                    const isTopJournal = topJournals.some(tj => j.includes(tj));
+                    const hasAbstract = !!item.abstract;
+
+                    if (isTopJournal && hasAbstract) {
                         found = item;
                         break;
                     }
+                    if (!fallbackFound && (isTopJournal || hasAbstract)) {
+                        fallbackFound = item;
+                    }
                 }
+                if (!found) found = fallbackFound;
 
                 if (!found) {
-                    showToast('Nessun nuovo studio idoneo trovato al momento. Riprova tra poco.');
+                    showToast('Nessuno studio idoneo trovato al momento. Riprova tra poco.');
                     return;
                 }
 
-                const titolo = (found.title && found.title[0]) ? found.title[0] : 'Studio scientifico';
+                const titoloEN = (found.title && found.title[0]) ? found.title[0] : 'Studio scientifico';
                 const rivista = (found['container-title'] && found['container-title'][0]) ? found['container-title'][0] : 'Rivista peer-reviewed';
                 const anno = (found.published && found.published['date-parts'] && found.published['date-parts'][0])
                     ? found.published['date-parts'][0][0]
                     : new Date().getFullYear();
-                const rawAbs = found.abstract ? String(found.abstract).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '';
+
+                const autoriLista = found.author || [];
+                const autori = autoriLista.slice(0, 3)
+                    .map(a => (a.given ? a.given.charAt(0) + '. ' : '') + (a.family || ''))
+                    .filter(Boolean).join(', ');
+
+                const rawAbs = found.abstract
+                    ? String(found.abstract).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+                    : '';
+
+                // Traduzione simultanea di titolo e abstract in italiano
+                const [titoloIT, absIT] = await Promise.all([
+                    translateToIT(titoloEN),
+                    rawAbs ? translateToIT(rawAbs.slice(0, 480)) : Promise.resolve('')
+                ]);
+
+                // Struttura sintetica coerente con tutte le altre schede (1 / 5 / 10 min)
+                const sentences = (absIT || '').split(/(?<=[.!?])\s+/).filter(Boolean);
+                const concetto1min = sentences[0] || absIT || ('Studio peer-reviewed di alto livello in ' + topic.area.toLowerCase() + ' pubblicato su ' + rivista + ' (' + anno + ').');
+                const metodoText = sentences.length > 1
+                    ? sentences[1]
+                    : ('Ricerca peer-reviewed pubblicata su ' + rivista + ' (' + anno + ') con revisione tra pari. Apri il link DOI per consultare campione, durata e protocollo completo.');
+                const risultatiText = sentences.length > 2
+                    ? sentences.slice(2).join(' ')
+                    : (absIT || concetto1min);
+
                 const dailyArticle = {
                     data: today,
-                    area: 'Studio del giorno',
+                    area: topic.area,
                     eta: 'Settore Giovanile',
                     anno: anno,
-                    titolo_italiano: titolo,
-                    concetto_1min: rawAbs ? rawAbs.slice(0, 400) + (rawAbs.length > 400 ? '...' : '') : 'Studio peer-reviewed pubblicato su ' + rivista + ' (' + anno + '). Apri il link DOI verificato per leggere l\'articolo completo.',
-                    fonte_originale: rivista + ' (' + anno + ')',
+                    titolo_italiano: titoloIT,
+                    concetto_1min: concetto1min,
+                    metodo: metodoText,
+                    risultati: risultatiText,
+                    limiti: 'Valutare l\'applicabilità pratica sul proprio gruppo tenendo conto di età anagrafica, maturazione biologica e contesto di allenamento. Per i dati completi fare riferimento all\'articolo originale.',
+                    campo: 'Trasferire il principio chiave dello studio in un gioco situazionale con obiettivi osservabili, monitorando scelte decisionali, intensità e adattamento dei giocatori durante la settimana.',
+                    riscontro_metodologie: '',
+                    fonte_originale: (autori ? autori + ' — ' : '') + rivista + ' (' + anno + ')',
                     link_doi: 'https://doi.org/' + String(found.DOI).trim()
                 };
 
@@ -364,7 +437,7 @@
                 localStorage.setItem('stiamo_avanti_daily_study', JSON.stringify(dailyArticle));
                 state.articles = [dailyArticle, ...state.articles.filter(a => a.link_doi !== dailyArticle.link_doi)];
                 openArticle(0);
-                showToast('Studio del giorno caricato da CrossRef!');
+                showToast('Studio del giorno tradotto e sintetizzato da ' + rivista + '!');
             } catch (err) {
                 showToast('Connessione non riuscita: riprova tra poco.');
             }
