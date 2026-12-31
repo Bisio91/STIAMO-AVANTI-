@@ -141,27 +141,39 @@
         const INTERNATIONAL_MODELS = [
             {
                 nome: 'Metodologia Spagnola',
-                focus: 'Gioco di posizione, percezione spaziale, superiorità numerica e qualitativa fin dalle categorie di base.'
+                focus: 'Gioco di posizione, percezione spaziale, superiorità numerica e qualitativa fin dalle categorie di base.',
+                fonte: 'RFEF — Portale Formazione Allenatori',
+                url: 'https://rfef.es/es/formacion'
             },
             {
                 nome: 'Metodologia Portoghese',
-                focus: 'Periodizzazione tattica: principi di gioco come guida integrata di aspetti fisici, tecnici e mentali.'
+                focus: 'Periodizzazione tattica: principi di gioco come guida integrata di aspetti fisici, tecnici e mentali.',
+                fonte: 'FPF — Portugal Football School',
+                url: 'https://portugalfootballschool.fpf.pt/'
             },
             {
                 nome: 'Metodologia Olandese',
-                focus: 'Centralità del duello 1v1, tecnica funzionale alla scelta e sviluppo dell\'autonomia decisionale.'
+                focus: 'Centralità del duello 1v1, tecnica funzionale alla scelta e sviluppo dell\'autonomia decisionale.',
+                fonte: 'KNVB — Rinus & Formazione',
+                url: 'https://www.knvb.nl/assist/assist-trainers'
             },
             {
                 nome: 'Modello Inglese (FA England DNA)',
-                focus: 'Modello a 4 angoli (tecnico/tattico, fisico, psicologico, sociale) e apprendimento centrato sul giocatore.'
+                focus: 'Modello a 4 angoli (tecnico/tattico, fisico, psicologico, sociale) e apprendimento centrato sul giocatore.',
+                fonte: 'The FA — England Football Learning',
+                url: 'https://learn.englandfootball.com/'
             },
             {
                 nome: 'Modello Tedesco (DFB)',
-                focus: 'Formazione progressiva con grande spazio ai formati ridotti (Funino / 3v3) per aumentare tocchi e scelte.'
+                focus: 'Formazione progressiva con grande spazio ai formati ridotti (Funino / 3v3) per aumentare tocchi e scelte.',
+                fonte: 'DFB-Akademie — Documenti e Ricerca',
+                url: 'https://www.dfb-akademie.de/'
             },
             {
                 nome: 'Modello Italiano (Evolution Programme)',
-                focus: 'Allenamento tecnico-situazionale orientato ai principi di gioco, inclusione e rispetto delle fasi di crescita.'
+                focus: 'Allenamento tecnico-situazionale orientato ai principi di gioco, inclusione e rispetto delle fasi di crescita.',
+                fonte: 'FIGC — Settore Giovanile e Scolastico',
+                url: 'https://www.figc.it/it/giovani/tecnica/evolution-programme/'
             }
         ];
 
@@ -501,10 +513,14 @@
                                     <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2">Confronto imparziale con i modelli internazionali</p>
                                     <div class="grid sm:grid-cols-2 gap-2">
                                         ${INTERNATIONAL_MODELS.map(m => `
-                                            <div class="bg-white border border-gray-200 rounded-xl p-3">
-                                                <p class="text-xs font-bold text-gray-900">${m.nome}</p>
+                                            <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="block bg-white border border-gray-200 hover:border-emerald-400 hover:shadow-sm rounded-xl p-3 transition-all group">
+                                                <div class="flex items-start justify-between gap-2">
+                                                    <p class="text-xs font-bold text-gray-900 group-hover:text-pitch">${m.nome}</p>
+                                                    <span class="text-xs text-pitch shrink-0">&nearr;</span>
+                                                </div>
                                                 <p class="text-[11px] text-gray-600 mt-0.5 leading-snug">${m.focus}</p>
-                                            </div>
+                                                <p class="text-[10px] font-semibold text-pitch mt-1.5">${m.fonte}</p>
+                                            </a>
                                         `).join('')}
                                     </div>
                                 </div>
@@ -640,11 +656,15 @@
 
                         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             ${INTERNATIONAL_MODELS.map(m => `
-                                <div class="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm flex flex-col gap-2">
+                                <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="bg-white rounded-3xl border border-gray-200 hover:border-emerald-400 hover:shadow-md p-5 shadow-sm flex flex-col gap-2 transition-all group cursor-pointer">
                                     <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[10px] font-bold uppercase tracking-wider w-fit">Modello Internazionale</span>
-                                    <h3 class="text-base font-extrabold text-gray-900">${m.nome}</h3>
-                                    <p class="text-sm text-gray-600 leading-relaxed">${m.focus}</p>
-                                </div>
+                                    <h3 class="text-base font-extrabold text-gray-900 group-hover:text-pitch transition-colors">${m.nome}</h3>
+                                    <p class="text-sm text-gray-600 leading-relaxed flex-1">${m.focus}</p>
+                                    <div class="pt-3 mt-1 border-t border-gray-100 flex items-center justify-between gap-2 text-xs font-bold text-pitch">
+                                        <span class="truncate">${m.fonte}</span>
+                                        <span class="shrink-0">Apri &nearr;</span>
+                                    </div>
+                                </a>
                             `).join('')}
                         </div>
                     </div>
