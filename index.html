@@ -174,11 +174,120 @@
             },
             {
                 nome: 'Modello Italiano (Evolution Programme)',
-                focus: 'Allenamento tecnico-situazionale orientato ai principi di gioco, inclusione e rispetto delle fasi di crescita.',
-                fonte: 'FIGC — Settore Giovanile e Scolastico',
-                url: 'https://www.figc.it/it/giovani/tecnica/evolution-programme/'
+                badge: 'Documento Ufficiale FIGC',
+                focus: 'Approfondimenti sull\'Ambiente di apprendimento — Lo stile di conduzione: 10 indicazioni pratiche, 10 chiavi di consapevolezza, i 4 quadranti e la co-conduzione.',
+                fonte: 'FIGC — Settore Giovanile e Scolastico (Versione 1)',
+                isInternal: true,
+                docKey: 'figc_stile'
+            },
+            {
+                nome: 'Metodo Passo Corese Calcio',
+                badge: 'Modello Locale / Club',
+                focus: 'Sviluppo della capacità di adattamento attraverso 7 caratteristiche del giocatore: Continuo, Autonomo, Competente, Sicuro, Intenso, Corretto, Efficace.',
+                fonte: 'Documento ufficiale — Versione Settembre 2026',
+                isInternal: true,
+                docKey: 'passo_corese'
             }
         ];
+
+        // Sintesi completa del documento FIGC SGS "Approfondimenti sull'Ambiente di apprendimento — Lo stile di conduzione"
+        const FIGC_STILE_DOC = {
+            titolo: 'Approfondimenti sull\'Ambiente di apprendimento — Lo stile di conduzione',
+            versione: 'Versione 1 — A cura dello Staff Tecnico Nazionale di Area Metodologica e dell\'Area Psicologica FIGC, Settore Giovanile e Scolastico',
+            intro: 'L\'Ambiente di Apprendimento è il sistema nato dall\'interazione tra 3 variabili: (1) regole e organizzazione dell\'attività, (2) stile di conduzione e competenze dell\'allenatore, (3) caratteristiche e comportamenti dei giocatori. Questo documento approfondisce lo stile di conduzione per formare il "Giocatore del 2030" (Creativo, Sicuro, Autonomo, Continuo, Intenso, Corretto, Competente).',
+            indicazioni: [
+                { nome: '1. Individuare frasi guida', dettaglio: 'Slogan o richieste che stimolano comportamenti privilegiati senza fornire soluzioni tecniche esplicite (es. "Dimostriamo di volere la palla!").' },
+                { nome: '2. Evidenziare i comportamenti privilegiati', dettaglio: 'Valorizzare ciò che funziona (rinforzo positivo specifico) invece di focalizzarsi solo sull\'errore.' },
+                { nome: '3. Fornire interventi post-esecuzione', dettaglio: 'Lasciare scegliere il giocatore e intervenire dopo l\'azione con feedback o domande, evitando indicazioni anticipatorie prescrittive.' },
+                { nome: '4. Instaurare una relazione "calda"', dettaglio: 'Tono di voce coinvolgente, postura aperta, ascolto empatico e sfide costruttive con sé stessi.' },
+                { nome: '5. Stimolare la comunicazione tra pari', dettaglio: 'Insegnare ai compagni a osservarsi, incoraggiarsi e trasmettere messaggi chiari (anche tramite indicazioni indirette).' },
+                { nome: '6. Correggere trasmettendo contenuti chiari', dettaglio: 'Collegare sempre il feedback a principi di gioco condivisi (es. ridurre i tempi di gioco) usando un linguaggio adatto all\'età.' },
+                { nome: '7. Porre domande efficaci', dettaglio: 'Domande aperte e individualizzate che non suggeriscono già la risposta, accettando anche qualche secondo di silenzio.' },
+                { nome: '8. Individuare la frequenza adatta', dettaglio: 'Evitare sia la "telecronaca" continua che il silenzio prolungato; distribuire equamente gli interventi tra i giocatori e le 4 fasi di gioco.' },
+                { nome: '9. Costruire le proposte pratiche', dettaglio: 'Spiegazioni iniziali brevissime (costruzione graduale delle regole) per aumentare il tempo di impegno motorio attivo.' },
+                { nome: '10. Favorire la continuità del gioco', dettaglio: 'Limitare le interruzioni non necessarie e preferire il focus esterno (l\'effetto dell\'azione sulla palla) rispetto al solo focus interno.' }
+            ],
+            quadranti: [
+                { nome: 'Direttivo / Clima Costruttivo', desc: 'Indicazioni precise, compiti chiari e tono motivante che gratifica i comportamenti efficaci.' },
+                { nome: 'Non Direttivo / Clima Costruttivo', desc: 'Stimola ragionamento autonomo, comunicazione tra pari e accoglie l\'errore come occasione di apprendimento.' },
+                { nome: 'Direttivo / Clima Svalutante', desc: 'Prescrittivo e rigido; sottolinea gli errori con giudizi e paragoni senza riconoscere il progresso.' },
+                { nome: 'Non Direttivo / Clima Svalutante', desc: 'Lascia esplorare ma con distacco, ironia o disinteresse che generano insicurezza.' }
+            ],
+            chiavi: [
+                'Sono uno strumento didattico senza etichette e appartenenze.',
+                'Si adattano ai singoli giocatori del gruppo squadra.',
+                'Possono essere modificati in funzione del momento e dell\'ambiente.',
+                'Non possono essere definiti "giusti" o "sbagliati" a priori.',
+                'Non sono esclusivi "solo per la partita" o "solo per l\'allenamento".',
+                'Possono variare anche durante la stessa attività.',
+                'Vengono orientati dalla tipologia di proposta pratica (analitica/situazionale).',
+                'Non determinano da soli il tipo di clima emotivo.',
+                'Vanno adattati al livello e all\'età dei giocatori.',
+                'Vanno applicati per migliorare la prestazione, non si legano direttamente a vittoria e sconfitta.'
+            ],
+            extra: [
+                { titolo: 'Co-conduzione', desc: 'Ruoli definiti e complementari (guida, osservatore, regolatore), coerenza terminologica ("un messaggio, un codice") e debriefing rapido di 5-10 minuti a fine seduta.' },
+                { titolo: 'Futsal', desc: 'Adattare lo stile a spazi ridotti, ritmi rapidi, cambi volanti e time-out: evitare l\'over-coaching e usare codici verbali brevi e condivisi.' },
+                { titolo: 'Appendice U6-U17', desc: 'Dalla fantasia e ludicità (U6/U9), alla scoperta di principi e auto-arbitraggio (U10/U11), fino al clima motivazionale orientato al compito, alla duttilità e all\'autoregolazione (U12/U17).' }
+            ]
+        };
+
+        // Dettaglio completo del documento "Il Modello di Giocatore nel Passo Corese" (Settembre 2026)
+        const PASSO_CORESE_DOC = {
+            titolo: 'Il Modello di Giocatore nel Passo Corese',
+            versione: 'Versione Settembre 2026 — A cura dello Staff Tecnico del PASSO CORESE CALCIO',
+            intro: 'Il calciatore del futuro deve sapersi adattare rapidamente ed efficacemente al calcio che cambia. Per orientare in modo coerente l\'attività delle categorie Under 08-10-11-13M e Under 15M presso i centri sportivi di Talocci e Passo Corese, il percorso formativo si fonda su 7 caratteristiche qualificanti.',
+            pilastri: [
+                {
+                    nome: '1. Continuo',
+                    descrizione: 'Mantenere nel tempo un elevato livello di attenzione e prestazione, senza pause, gestendo rapidamente le transizioni positive e negative e restando attivi anche lontano dalla palla.',
+                    applicazione: 'Gruppi ridotti, attività senza pause o spiegazioni lunghe, focus anche su ciò che avviene lontano dalla palla e netta prevalenza di mezzi situazionali.',
+                    chiave: 'Il nostro è un giocatore a "tutto tempo e tutto campo" (cit. Arrigo Sacchi).'
+                },
+                {
+                    nome: '2. Autonomo',
+                    descrizione: 'Capacità di autodeterminarsi e fare scelte di gioco senza l\'intervento continuo dell\'allenatore, vivendo l\'allenamento da protagonista dentro e fuori dal campo.',
+                    applicazione: 'Stile di conduzione prevalentemente "Non Direttivo", feedback post-azione orientati alla scoperta e "stazione autonoma" in ogni allenamento a strati (una delle sei stazioni senza intervento del tecnico).',
+                    chiave: 'La strada dell\'autonomia ha l\'obiettivo di guidare il "giocatore ad essere maestro di se stesso".'
+                },
+                {
+                    nome: '3. Competente',
+                    descrizione: 'Conoscere i principi di gioco e saperli trasferire in contesti variabili, leggendo autonomamente superiorità/inferiorità numerica in possesso e non possesso.',
+                    applicazione: 'Ogni esercitazione riporta obiettivo predominante, chiave di conduzione (domanda/frase guida) e temi per l\'allenatore. Si lavora sui compiti negli spazi e non sui ruoli rigidi.',
+                    chiave: 'Un giocatore competente deve "saper leggere quello che il gioco scrive" e risolvere i problemi della partita.'
+                },
+                {
+                    nome: '4. Sicuro',
+                    descrizione: 'Convinzione e determinazione nell\'affrontare l\'azione senza temere l\'errore, assumendosi responsabilità e provando giocate rischiose o difficili.',
+                    applicazione: 'Clima relazionale sereno, gioioso e professionale: evidenziare i comportamenti positivi più che gli errori, chiamare i ragazzi per nome e promuovere l\'iniziativa personale.',
+                    chiave: 'Mettersi continuamente in gioco uscendo dalla propria zona di comfort.'
+                },
+                {
+                    nome: '5. Intenso',
+                    descrizione: 'Impegno psico-fisico costante: forza, velocità e continuità come abitudine mentale e culturale, non solo come parametro fisico.',
+                    applicazione: 'Stazioni da 12 minuti con spiegazioni rapide, spostamenti di corsa tra le stazioni, nessuna interruzione di gioco, trasmissione e tiro con forza ("colpire" e non "spingere" la palla).',
+                    chiave: 'Pensare forte, giocare forte, calciare forte preparano il giocatore al contesto di gara.'
+                },
+                {
+                    nome: '6. Corretto',
+                    descrizione: 'Rispetto costante di regole, compagni, avversari, allenatore e arbitro, come valore etico trasmesso ogni giorno con l\'esempio.',
+                    applicazione: 'Lettura del codice etico, presenza costante e puntualità, riordino del materiale a fine seduta, abbigliamento uguale per tutti e saluto con stretta di mano.',
+                    chiave: 'L\'etica è il carburante di cui deve nutrirsi il talento del giocatore.'
+                },
+                {
+                    nome: '7. Efficace',
+                    descrizione: 'Capacità di ottenere l\'effetto voluto preparando il giocatore ad essere efficace in età adulta, spostando l\'attenzione dal solo risultato numerico al miglioramento individuale.',
+                    applicazione: 'Padronanza tecnica individuale (uso dell\'arto non dominante, controllo rapido, conduzione, tiro teso, colpo di testa, dribbling) condivisa culturalmente con tecnici, dirigenti e genitori.',
+                    chiave: 'Se la propria vittoria è sempre aver dato il massimo, l\'attenzione passa dal risultato al compito.'
+                }
+            ],
+            bibliografia: [
+                'Bush, M. et al., Evolution of match performance parameters for various playing positions in the English Premier League, Human Movement Science, 2015, 39, pp. 1-11.',
+                'Wallace, L.J. et al., Evolution of World Cup soccer final games 1966-2010: Game structure, speed and play patterns, Journal of Science and Medicine in Sport, 2014, 17, pp. 223-228.',
+                'Barnes, C. et al., The Evolution of Physical and Technical Performance Parameters in the English Premier League, International Journal of Sports Medicine, 2014, 35, pp. 1-6.',
+                'FIGC, ReportCalcio 2020; CIES, Monthly Report, May 2016.'
+            ]
+        };
 
         const state = {
             activeTab: 'saturday',
@@ -186,6 +295,7 @@
             isCustomData: false,
             sheetUrl: localStorage.getItem('stiamo_avanti_sheet_url') || '',
             selectedArticleIndex: null,
+            selectedModelDoc: null,
             readingLevel: '1min',
             searchQuery: '',
             filterArea: '',
@@ -197,6 +307,7 @@
         function switchTab(tab) {
             state.activeTab = tab;
             state.selectedArticleIndex = null;
+            state.selectedModelDoc = null;
             updateTabButtons();
             render();
         }
@@ -672,17 +783,117 @@
                     </div>
                 `;
             } else if (state.activeTab === 'compare') {
+                if (state.selectedModelDoc === 'figc_stile') {
+                    const doc = FIGC_STILE_DOC;
+                    c.innerHTML = `
+                        <div class="space-y-5">
+                            <button onclick="state.selectedModelDoc=null; render();" class="inline-flex items-center gap-2 text-xs font-bold text-pitch hover:underline">
+                                &larr; Torna a Confronta le altre metodologie
+                            </button>
+                            <div class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-7 shadow-sm space-y-3">
+                                <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[10px] font-bold uppercase tracking-wider w-fit">FIGC &bull; Evolution Programme</span>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">${doc.titolo}</h2>
+                                <p class="text-xs font-semibold text-gray-500">${doc.versione}</p>
+                                <p class="text-sm sm:text-base text-gray-700 leading-relaxed">${doc.intro}</p>
+                            </div>
+                            <div class="space-y-3">
+                                <h3 class="text-lg font-extrabold text-gray-900 px-1">Le 10 indicazioni pratiche sullo stile di conduzione</h3>
+                                <div class="grid sm:grid-cols-2 gap-3">
+                                    ${doc.indicazioni.map(ind => `
+                                        <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm">
+                                            <h4 class="text-sm font-extrabold text-pitch">${ind.nome}</h4>
+                                            <p class="text-xs sm:text-sm text-gray-700 mt-1 leading-relaxed">${ind.dettaglio}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div class="space-y-3">
+                                <h3 class="text-lg font-extrabold text-gray-900 px-1">I 4 quadranti (Stile &times; Clima emotivo)</h3>
+                                <div class="grid sm:grid-cols-2 gap-3">
+                                    ${doc.quadranti.map(q => `
+                                        <div class="bg-gray-50 rounded-2xl border border-gray-200 p-4">
+                                            <h4 class="text-sm font-extrabold text-gray-900">${q.nome}</h4>
+                                            <p class="text-xs text-gray-700 mt-1 leading-relaxed">${q.desc}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-3xl border border-gray-200 p-5 sm:p-6 shadow-sm space-y-2.5">
+                                <h3 class="text-base font-extrabold text-gray-900">10 chiavi per usarlo con consapevolezza</h3>
+                                <ol class="text-xs sm:text-sm text-gray-700 space-y-1.5 list-decimal list-inside">
+                                    ${doc.chiavi.map(k => `<li>${k}</li>`).join('')}
+                                </ol>
+                            </div>
+                            <div class="grid sm:grid-cols-3 gap-3">
+                                ${doc.extra.map(e => `
+                                    <div class="bg-pitch-soft rounded-2xl border border-emerald-200 p-4">
+                                        <h4 class="text-sm font-extrabold text-pitch">${e.titolo}</h4>
+                                        <p class="text-xs text-gray-800 mt-1 leading-relaxed">${e.desc}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                if (state.selectedModelDoc === 'passo_corese') {
+                    const doc = PASSO_CORESE_DOC;
+                    c.innerHTML = `
+                        <div class="space-y-5">
+                            <button onclick="state.selectedModelDoc=null; render();" class="inline-flex items-center gap-2 text-xs font-bold text-pitch hover:underline">
+                                &larr; Torna a Confronta le altre metodologie
+                            </button>
+                            <div class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-7 shadow-sm space-y-4">
+                                <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[10px] font-bold uppercase tracking-wider w-fit">Modello di Club &bull; SS Passo Corese</span>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">${doc.titolo}</h2>
+                                <p class="text-xs font-semibold text-gray-500">${doc.versione}</p>
+                                <p class="text-sm sm:text-base text-gray-700 leading-relaxed">${doc.intro}</p>
+                            </div>
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                ${doc.pilastri.map(p => `
+                                    <div class="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm flex flex-col gap-2.5">
+                                        <h3 class="text-lg font-extrabold text-pitch">${p.nome}</h3>
+                                        <p class="text-xs sm:text-sm text-gray-700 leading-relaxed"><strong>Descrizione:</strong> ${p.descrizione}</p>
+                                        <p class="text-xs sm:text-sm text-gray-700 leading-relaxed"><strong>A Passo Corese:</strong> ${p.applicazione}</p>
+                                        <div class="mt-auto pt-3 border-t border-gray-100">
+                                            <p class="text-xs font-semibold italic text-gray-900">&ldquo;${p.chiave}&rdquo;</p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="bg-gray-50 rounded-3xl border border-gray-200 p-5 space-y-2">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500">Bibliografia del documento</h3>
+                                <ul class="text-xs text-gray-600 space-y-1 list-disc list-inside">
+                                    ${doc.bibliografia.map(b => `<li>${b}</li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
                 c.innerHTML = `
                     <div class="space-y-5">
                         <div class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-2">
                             <h2 class="text-2xl font-extrabold text-gray-900">Confronta le altre metodologie</h2>
                             <p class="text-sm text-gray-600 leading-relaxed">
-                                La <strong>ricerca scientifica universitaria</strong> resta sempre la fonte primaria. Qui sotto trovi alla pari i principali modelli metodologici internazionali documentati, con link diretto ai rispettivi portali ufficiali.
+                                La <strong>ricerca scientifica universitaria</strong> resta sempre la fonte primaria. Qui sotto trovi alla pari i principali modelli metodologici documentati, con link diretto ai rispettivi portali o documenti ufficiali.
                             </p>
                         </div>
 
                         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            ${INTERNATIONAL_MODELS.map(m => `
+                            ${INTERNATIONAL_MODELS.map(m => m.isInternal ? `
+                                <button type="button" onclick="state.selectedModelDoc='${m.docKey || 'passo_corese'}'; render(); window.scrollTo({top:0, behavior:'smooth'});" class="text-left bg-white rounded-3xl border-2 border-emerald-200 hover:border-pitch hover:shadow-md p-5 shadow-sm flex flex-col gap-2 transition-all group cursor-pointer">
+                                    <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[10px] font-bold uppercase tracking-wider w-fit">${m.badge || 'Modello di Club'}</span>
+                                    <h3 class="text-base font-extrabold text-gray-900 group-hover:text-pitch transition-colors">${m.nome}</h3>
+                                    <p class="text-sm text-gray-600 leading-relaxed flex-1">${m.focus}</p>
+                                    <div class="pt-3 mt-1 border-t border-gray-100 flex items-center justify-between gap-2 text-xs font-bold text-pitch">
+                                        <span class="truncate">${m.fonte}</span>
+                                        <span class="shrink-0">Leggi &rarr;</span>
+                                    </div>
+                                </button>
+                            ` : `
                                 <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="bg-white rounded-3xl border border-gray-200 hover:border-emerald-400 hover:shadow-md p-5 shadow-sm flex flex-col gap-2 transition-all group cursor-pointer">
                                     <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[10px] font-bold uppercase tracking-wider w-fit">Modello Internazionale</span>
                                     <h3 class="text-base font-extrabold text-gray-900 group-hover:text-pitch transition-colors">${m.nome}</h3>
