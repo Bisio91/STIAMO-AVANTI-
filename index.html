@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>STIAMO AVANTI — Ricerca Scientifica Calcio Giovanile</title>
+    <title>STIAMO AVANTI — Ricerca Scientifica Sport & Calcio Giovanile</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -19,38 +19,142 @@
         };
     </script>
     <script>
+        function getRomeNowParts() {
+            try {
+                const now = new Date();
+                const formatter = new Intl.DateTimeFormat('en-CA', {
+                    timeZone: 'Europe/Rome',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    weekday: 'short',
+                    hour: '2-digit',
+                    hour12: false
+                });
+                const parts = formatter.formatToParts(now);
+                const map = {};
+                parts.forEach(p => {
+                    if (p.type !== 'literal') map[p.type] = p.value;
+                });
+                const dateKey = `${map.year || '1970'}-${map.month || '01'}-${map.day || '01'}`;
+                const hour = parseInt(map.hour || '0', 10);
+                const isSaturday = /^sat/i.test(map.weekday || '');
+                return { dateKey, hour, isSaturday };
+            } catch (e) {
+                const now = new Date();
+                const pad = n => String(n).padStart(2, '0');
+                return {
+                    dateKey: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+                    hour: now.getHours(),
+                    isSaturday: now.getDay() === 6
+                };
+            }
+        }
+
         const DAILY_FILTERS_CONFIG = {
-            youthRegex: /\b(under\s*(6|7|8|9|10|11|12|13|14|15|16|17|18|19)|u6|u7|u8|u9|u10|u11|u12|u13|u14|u15|u16|u17|u18|u19|attivit[àa]\s+di\s+base|settore\s+giovanile|giovanil\w*|youth|academy|adolescent\w*|junior|school\s+sport)\b/i,
-            topicRegex: /\b(emozion\w*|emotion\w*|psicologi\w*|psycholog\w*|tattic\w*|tactic\w*|tecnic\w*|technic\w*|skill\w*|preparazion\w*\s+atletic\w*|conditioning|strength|sprinting|speed|agility|orientament\w*\s+al\s+moviment\w*|movement\s+literacy|motor\s+learning|practical\s+drills|decision\w*|motivazion\w*|ansia|anxiety)\b/i,
-            sportRegex: /\b(calcio|soccer|football|futsal|sport\w*|atlet\w*|allenament\w*|basket|pallacanestro|volley|pallavolo|tennis|rugby|nuoto|atletica)\b/i,
+            youthRegex: /\b(under\s*(6|7|8|9|10|11|12|13|14|15|16|17|18|19)|u6|u7|u8|u9|u10|u11|u12|u13|u14|u15|u16|u17|u18|u19|attivit[àa]\s+di\s+base|settore\s+giovanile|giovanil\w*|youth|academy|adolescent\w*|junior|school\s+sport|athlete\w*|player\w*)\b/i,
+            topicRegex: /\b(emozion\w*|emotion\w*|psicologi\w*|psycholog\w*|pedagog\w*|tattic\w*|tactic\w*|tecnic\w*|technic\w*|skill\w*|preparazion\w*\s+atletic\w*|performance|match\s+analysis|gps|workload|conditioning|strength|sprinting|speed|agility|injury|prevenzion\w*|ecological\s+dynamics|constraints-led|tgfu|teaching\s+games|differential\s+learning|movement\s+literacy|motor\s+learning|decision\w*|motivazion\w*)\b/i,
+            sportRegex: /\b(calcio|soccer|football|futsal|basket|basketball|pallacanestro|pallamano|handball|pallavolo|volleyball|ultimate\s+frisbee|frisbee|disc\s+sport|sport\w*|team\s+sport)\b/i,
             healthBlacklist: /\b(hospital|patient|patients|healthcare|health care|nurse|nursing|surgery|surgical|cancer|tumor|covid|diabetes|pharmacy|pharmac|clinical trial|emergency department|public health|epidemiolog|oncolog|cardiology|radiolog|dentistry|mental health service|health system|health organization)\b/i,
             topics: [
-                { area: 'Psicologia e emozioni', q: 'youth sport psychology emotions anxiety motivation U19' },
-                { area: 'Tattica e processi decisionali', q: 'youth football soccer tactics decision making U8 U19' },
-                { area: 'Tecnica e apprendimento motorio', q: 'youth sport skill acquisition technical training movement' },
-                { area: 'Preparazione atletica di alto livello', q: 'high performance athletic conditioning strength speed sprint agility' },
-                { area: 'Orientamento al movimento e attività pratica', q: 'movement literacy physical education fundamental movement skills practical drills' }
+                { area: 'Preparazione atletica di alto livello', q: 'high performance athletic conditioning GPS sprint acceleration strength workload' },
+                { area: 'Prevenzione infortuni e RTP', q: 'injury prevention risk reduction return to play load management team sport' },
+                { area: 'Tattica e lettura del gioco', q: 'tactical behaviour decision making scanning small-sided games team sports' },
+                { area: 'Nuove metodologie (Ecological Dynamics / TGfU)', q: 'ecological dynamics constraints-led approach teaching games for understanding differential learning' },
+                { area: 'Psicologia e pedagogia dello sport', q: 'sport psychology pedagogy motivation emotional regulation coach-athlete autonomy' },
+                { area: 'Innovazione multi-sport (Basket, Pallamano, Pallavolo, Ultimate Frisbee)', q: 'basketball handball volleyball ultimate frisbee performance tactics injury prevention' }
             ]
         };
 
-        function getRomeNowParts() {
-            const parts = new Intl.DateTimeFormat('en-GB', {
-                timeZone: 'Europe/Rome',
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit',
-                weekday: 'short',
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: false
-            }).formatToParts(new Date());
-            const map = {};
-            parts.forEach(p => { map[p.type] = p.value; });
+        const DEFAULT_SAVED_FILTERS = {
+            sportScope: 'all',
+            focus: 'performance',
+            ageBand: 'U6-U19',
+            includePerformance: true
+        };
+
+        function loadSavedFilters() {
+            try {
+                const raw = localStorage.getItem('stiamo_avanti_saved_filters');
+                if (!raw) return { ...DEFAULT_SAVED_FILTERS };
+                return { ...DEFAULT_SAVED_FILTERS, ...JSON.parse(raw) };
+            } catch (e) {
+                return { ...DEFAULT_SAVED_FILTERS };
+            }
+        }
+
+        function saveUserFilters(nextFilters) {
+            const merged = { ...DEFAULT_SAVED_FILTERS, ...nextFilters };
+            try {
+                localStorage.setItem('stiamo_avanti_saved_filters', JSON.stringify(merged));
+            } catch (e) {}
+            state.savedFilters = merged;
+            showToast('Filtri salvati: verranno usati per Studio del giorno, Random e Sabato 08:00.');
+            render();
+        }
+
+        function getSeenDois() {
+            try {
+                const raw = localStorage.getItem('stiamo_avanti_seen_dois');
+                const arr = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(arr) ? arr.map(x => String(x).toLowerCase()) : []);
+            } catch (e) {
+                return new Set();
+            }
+        }
+
+        function markDoiAsSeen(doi) {
+            if (!doi) return;
+            try {
+                const seen = getSeenDois();
+                seen.add(String(doi).toLowerCase());
+                const trimmed = Array.from(seen).slice(-120);
+                localStorage.setItem('stiamo_avanti_seen_dois', JSON.stringify(trimmed));
+            } catch (e) {}
+        }
+
+        function buildQueryFromSavedFilters(filters, randomizeSlot = true) {
+            const f = filters || loadSavedFilters();
+            const sportScopeMap = {
+                all: 'football soccer basketball handball volleyball ultimate frisbee team sport',
+                football: 'football soccer futsal',
+                basketball: 'basketball',
+                handball: 'handball',
+                volleyball: 'volleyball',
+                ultimate: 'ultimate frisbee disc sport'
+            };
+            const sportPart = sportScopeMap[f.sportScope] || sportScopeMap.all;
+
+            const agePart = f.ageBand === 'base'
+                ? 'children youth U8 U10 U12 fundamental movement'
+                : (f.ageBand === 'academy' ? 'academy U15 U17 U19 youth' : 'youth U8 U19');
+
+            const focusMap = {
+                performance: 'athletic performance physical conditioning sprint workload recovery GPS',
+                injury_prevention: 'injury prevention risk reduction return to play load management',
+                tactics: 'tactics decision making scanning spatial awareness pressing small-sided games',
+                eco_tgfu: 'ecological dynamics constraints-led approach teaching games for understanding differential learning',
+                psychology_pedagogy: 'sport psychology pedagogy motivation emotional regulation coach-athlete autonomy',
+                innovation: 'sports science innovation tracking wearable analytics adaptation'
+            };
+
+            const focusPart = focusMap[f.focus] || focusMap.performance;
+            const perfPart = f.includePerformance ? 'performance' : '';
+            const slotOffset = randomizeSlot ? Math.floor(Math.random() * 120) : 0;
+
+            const areaMap = {
+                performance: 'Preparazione atletica di alto livello',
+                injury_prevention: 'Prevenzione infortuni e RTP',
+                tactics: 'Tattica e lettura del gioco',
+                eco_tgfu: 'Nuove metodologie (Ecological Dynamics / TGfU)',
+                psychology_pedagogy: 'Psicologia e pedagogia dello sport',
+                innovation: 'Ricerche e scoperte innovative cross-sport'
+            };
+
             return {
-                dateKey: `${map.year}-${map.month}-${map.day}`,
-                isSaturday: map.weekday === 'Sat',
-                hour: parseInt(map.hour, 10) || 0,
-                minute: parseInt(map.minute, 10) || 0
+                area: areaMap[f.focus] || 'Ricerca applicata',
+                query: `${sportPart} ${agePart} ${focusPart} ${perfPart}`.trim(),
+                offset: slotOffset
             };
         }
 
@@ -178,11 +282,20 @@
                 campo: 'Alternare brevi attivazioni tecniche a giochi situazionali con vincoli chiari (porte sfalsate, zone bonus, tempi di transizione) e feedback per domande aperte.',
                 riscontro_metodologie: '',
                 fonte_originale: 'K. Davids, D. Araújo, F. Rossi — European Journal of Sport Science (2025)',
-                link_doi: 'https://pubmed.ncbi.nlm.nih.gov/?term=youth+soccer+constraints+led+small-sided+games'
+                link_doi: 'https://pubmed.ncbi.nlm.nih.gov/?term=youth+soccer+constraints-led+small-sided+games'
             }
         ];
 
         const INTERNATIONAL_MODELS = [
+            {
+                nome: 'Metodologia Passo Corese Calcio',
+                badge: 'Modello Locale / Club',
+                focus: 'Sviluppo della capacità di adattamento attraverso 7 caratteristiche del giocatore: Continuo, Autonomo, Competente, Sicuro, Intenso, Corretto, Efficace.',
+                fonte: 'Documento ufficiale — Versione Settembre 2026',
+                isInternal: true,
+                isPassoCorese: true,
+                docKey: 'passo_corese'
+            },
             {
                 nome: 'Metodologia Spagnola',
                 flagCode: 'es',
@@ -205,36 +318,27 @@
                 url: 'https://www.knvb.nl/assist/assist-trainers'
             },
             {
-                nome: 'Modello Inglese (FA England DNA)',
+                nome: 'Metodologia Inglese (FA England DNA)',
                 flagCode: 'gb-eng',
                 focus: 'Modello a 4 angoli (tecnico/tattico, fisico, psicologico, sociale) e apprendimento centrato sul giocatore.',
                 fonte: 'The FA — England Football Learning',
                 url: 'https://learn.englandfootball.com/'
             },
             {
-                nome: 'Modello Tedesco (DFB)',
+                nome: 'Metodologia Tedesca (DFB)',
                 flagCode: 'de',
                 focus: 'Formazione progressiva con grande spazio ai formati ridotti (Funino / 3v3) per aumentare tocchi e scelte.',
                 fonte: 'DFB-Akademie — Documenti e Ricerca',
                 url: 'https://www.dfb-akademie.de/'
             },
             {
-                nome: 'Modello Italiano (Evolution Programme)',
+                nome: 'Metodologia Italiana (Evolution Programme)',
                 flagCode: 'it',
                 badge: 'Documento Ufficiale FIGC',
                 focus: 'Approfondimenti sull\'Ambiente di apprendimento — Lo stile di conduzione: 10 indicazioni pratiche, 10 chiavi di consapevolezza, i 4 quadranti e la co-conduzione.',
                 fonte: 'FIGC — Settore Giovanile e Scolastico (Versione 1)',
                 isInternal: true,
                 docKey: 'figc_stile'
-            },
-            {
-                nome: 'Metodo Passo Corese Calcio',
-                badge: 'Modello Locale / Club',
-                focus: 'Sviluppo della capacità di adattamento attraverso 7 caratteristiche del giocatore: Continuo, Autonomo, Competente, Sicuro, Intenso, Corretto, Efficace.',
-                fonte: 'Documento ufficiale — Versione Settembre 2026',
-                isInternal: true,
-                isPassoCorese: true,
-                docKey: 'passo_corese'
             }
         ];
 
@@ -305,6 +409,7 @@
             articles: [...SAMPLE_ARTICLES],
             isCustomData: false,
             sheetUrl: localStorage.getItem('stiamo_avanti_sheet_url') || '',
+            savedFilters: loadSavedFilters(),
             selectedArticleIndex: null,
             selectedModelDoc: null,
             readingLevel: '1min',
@@ -552,13 +657,11 @@
         }
 
         function openRandomArticle(useFilters) {
-            const basePool = useFilters ? getFilteredArchiveIndices() : state.articles.map((_, i) => i);
-            const filteredPool = basePool.filter(i => matchesRandomYouthSportFilters(state.articles[i]));
-            if (filteredPool.length) {
-                openArticle(filteredPool[Math.floor(Math.random() * filteredPool.length)]);
-                return;
-            }
-            openDailyRandomStudy({ forceNew: true, reason: 'random' });
+            openDailyRandomStudy({ forceNew: true, reason: useFilters ? 'random-filtered' : 'random' });
+        }
+
+        function openWeeklyStudyNow() {
+            openDailyRandomStudy({ forceNew: true, reason: 'weekly-manual' });
         }
 
         function openFallbackStudyFromPool(reasonMsg) {
@@ -589,16 +692,16 @@
                     if (cached && cached.titolo_italiano && cached.metodo && matchesRandomYouthSportFilters(cached)) {
                         state.articles = [cached, ...state.articles.filter(a => a.link_doi !== cached.link_doi)];
                         openArticle(0);
-                        showToast('Ecco lo studio del giorno di oggi (con i filtri salvati).');
+                        showToast('Studio del giorno di oggi (usa "Nuovo studio" per forzare una nuova ricerca).');
                         return;
                     }
                 } catch (e) {}
             }
 
             state.isFetchingDaily = true;
-            showToast(shouldReleaseSaturday
-                ? 'Sabato 08:00: estraggo il nuovo articolo settimanale con i filtri salvati...'
-                : 'Seleziono e traduco uno studio con i filtri salvati...');
+            showToast(forceNew
+                ? 'Ricerca concreta su CrossRef con i filtri salvati (focus performance)...'
+                : 'Seleziono lo studio del giorno con i filtri salvati...');
             try {
                 async function translateToIT(text) {
                     const clean = String(text || '').replace(/\s+/g, ' ').trim();
@@ -615,33 +718,51 @@
                     return clean;
                 }
 
-                const topic = DAILY_FILTERS_CONFIG.topics[Math.floor(Math.random() * DAILY_FILTERS_CONFIG.topics.length)];
+                const built = buildQueryFromSavedFilters(state.savedFilters, forceNew);
+                const sortMode = forceNew ? 'published' : 'is-referenced-by-count';
                 const url = 'https://api.crossref.org/works?query.bibliographic=' +
-                    encodeURIComponent(topic.q) +
-                    '&filter=from-pub-date:2018-01-01,type:journal-article&sort=is-referenced-by-count&order=desc&rows=45';
+                    encodeURIComponent(built.query) +
+                    `&filter=from-pub-date:2019-01-01,type:journal-article&sort=${sortMode}&order=desc&rows=45&offset=${built.offset}`;
 
                 const res = await fetchWithTimeout(url, 9000);
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
                 const items = (data && data.message && data.message.items) ? data.message.items : [];
+                const seenDois = getSeenDois();
 
                 let found = null;
                 for (let i = 0; i < items.length; i++) {
                     const item = items[i];
-                    const doi = String(item.DOI || '').trim();
-                    if (!/^10\.\d{4,9}\/\S+$/.test(doi)) continue;
+                    const doi = String(item.DOI || '').trim().toLowerCase();
+                    if (!/^10\.\d{4,9}\/\S+$/.test(doi) || seenDois.has(doi)) continue;
                     const titleStr = (item.title && item.title[0]) ? item.title[0] : '';
                     const j = (item['container-title'] && item['container-title'][0] ? item['container-title'][0] : '').toLowerCase();
                     const absStr = item.abstract ? String(item.abstract).replace(/<[^>]*>/g, ' ') : '';
-                    const combined = titleStr + ' ' + j + ' ' + absStr;
+                    const combined = `${titleStr} ${j} ${absStr}`;
                     if (DAILY_FILTERS_CONFIG.healthBlacklist.test(combined)) continue;
                     if (!DAILY_FILTERS_CONFIG.sportRegex.test(combined)) continue;
+                    if (state.savedFilters.includePerformance && !/perform|load|sprint|speed|strength|condition|fatigue|recovery|gps/i.test(combined)) continue;
                     found = item;
                     break;
                 }
 
                 if (!found) {
-                    openFallbackStudyFromPool('Nessun nuovo risultato remoto: apro uno studio verificato dell\'archivio.');
+                    for (let i = 0; i < items.length; i++) {
+                        const item = items[i];
+                        const doi = String(item.DOI || '').trim().toLowerCase();
+                        if (!/^10\.\d{4,9}\/\S+$/.test(doi) || seenDois.has(doi)) continue;
+                        const titleStr = (item.title && item.title[0]) ? item.title[0] : '';
+                        const j = (item['container-title'] && item['container-title'][0] ? item['container-title'][0] : '').toLowerCase();
+                        const combined = `${titleStr} ${j}`;
+                        if (DAILY_FILTERS_CONFIG.healthBlacklist.test(combined)) continue;
+                        if (!DAILY_FILTERS_CONFIG.sportRegex.test(combined)) continue;
+                        found = item;
+                        break;
+                    }
+                }
+
+                if (!found) {
+                    openFallbackStudyFromPool('Nessun nuovo risultato remoto con questi filtri: apro uno studio locale.');
                     return;
                 }
 
@@ -661,7 +782,7 @@
                 ]);
 
                 const sentences = (absIT || '').split(/(?<=[.!?])\s+/).filter(Boolean);
-                const concetto1min = sentences[0] || absIT || ('Studio peer-reviewed in ' + topic.area.toLowerCase() + ' pubblicato su ' + rivista + ' (' + anno + ').');
+                const concetto1min = sentences[0] || absIT || ('Studio peer-reviewed in ' + built.area.toLowerCase() + ' pubblicato su ' + rivista + ' (' + anno + ').');
                 const metodoText = sentences.length > 1
                     ? sentences[1]
                     : ('Ricerca peer-reviewed pubblicata su ' + rivista + ' (' + anno + '). Apri il link DOI per consultare il testo completo.');
@@ -669,8 +790,8 @@
 
                 const dailyArticle = {
                     data: today,
-                    area: topic.area,
-                    eta: 'Attività di Base — Under 19',
+                    area: built.area,
+                    eta: state.savedFilters.ageBand === 'base' ? 'Attività di Base' : 'Attività di Base — Under 19',
                     anno: anno,
                     titolo_italiano: titoloIT,
                     concetto_1min: concetto1min,
@@ -683,6 +804,7 @@
                     link_doi: 'https://doi.org/' + found.DOI
                 };
 
+                markDoiAsSeen(found.DOI);
                 if (!forceNew) {
                     localStorage.setItem('stiamo_avanti_daily_date', today);
                     localStorage.setItem('stiamo_avanti_daily_study', JSON.stringify(dailyArticle));
@@ -693,9 +815,9 @@
 
                 state.articles = [dailyArticle, ...state.articles.filter(a => a.link_doi !== dailyArticle.link_doi)];
                 openArticle(0);
-                showToast(shouldReleaseSaturday
-                    ? 'Nuovo articolo del sabato 08:00 pubblicato con i filtri salvati!'
-                    : 'Studio selezionato con i filtri salvati da ' + rivista + '!');
+                showToast(forceNew
+                    ? 'Nuovo studio trovato su CrossRef con focus performance!'
+                    : 'Studio del giorno aggiornato da ' + rivista + '!');
             } catch (err) {
                 openFallbackStudyFromPool('Connessione non riuscita: mostro uno studio verificato dell\'archivio.');
             } finally {
@@ -926,9 +1048,37 @@
                                     Uno spazio di studio, confronto e crescita professionale pensato in primo luogo per <strong>tirocinanti e laureati in Scienze Motorie e Sportive</strong> e in <strong>Scienza e Tecnica dello Sport</strong>, oltre che per allenatori e staff che vogliono portare il rigore accademico sul campo. Attraverso la nostra società sportiva offriamo un ponte concreto tra università e pratica quotidiana: letteratura <em>peer-reviewed</em> con filtri unificati (Attività di base &rarr; Under 19, emozioni, psicologia, tattica, tecnica, preparazione atletica e orientamento al movimento), confronto tra modelli metodologici e un archivio rapido per trasformare la teoria in competenza osservabile.
                                 </p>
                                 <div class="flex flex-wrap gap-2.5 pt-1">
-                                    <button onclick="openDailyRandomStudy()" class="px-4 py-2.5 rounded-xl bg-pitch hover:bg-pitch-light text-white text-xs sm:text-sm font-bold shadow-sm">&#10024; Apri Studio del giorno</button>
+                                    <button onclick="openWeeklyStudyNow()" class="px-4 py-2.5 rounded-xl bg-pitch hover:bg-pitch-light text-white text-xs sm:text-sm font-bold shadow-sm">&#128240; Studio della settimana</button>
+                                    <button onclick="openDailyRandomStudy()" class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-pitch border border-emerald-200 text-xs sm:text-sm font-bold">&#10024; Apri Studio del giorno</button>
                                     <button onclick="openRandomArticle(false)" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-900 text-xs sm:text-sm font-bold">&#127922; Ricerca Random</button>
                                     <button onclick="switchTab('saturday')" class="px-4 py-2.5 rounded-xl border border-emerald-200 bg-pitch-soft text-pitch text-xs sm:text-sm font-bold">Vai a Sabato 08:00</button>
+                                </div>
+                                <div class="grid sm:grid-cols-4 gap-2 pt-3 border-t border-gray-100">
+                                    <select onchange="saveUserFilters({ ...state.savedFilters, sportScope: this.value })" class="px-3 py-2 rounded-xl border border-gray-200 text-xs bg-white font-semibold">
+                                        <option value="all" ${state.savedFilters.sportScope === 'all' ? 'selected' : ''}>Tutti gli sport (Calcio, Basket, Pallamano, Pallavolo, Ultimate)</option>
+                                        <option value="football" ${state.savedFilters.sportScope === 'football' ? 'selected' : ''}>Calcio / Futsal</option>
+                                        <option value="basketball" ${state.savedFilters.sportScope === 'basketball' ? 'selected' : ''}>Basket</option>
+                                        <option value="handball" ${state.savedFilters.sportScope === 'handball' ? 'selected' : ''}>Pallamano</option>
+                                        <option value="volleyball" ${state.savedFilters.sportScope === 'volleyball' ? 'selected' : ''}>Pallavolo</option>
+                                        <option value="ultimate" ${state.savedFilters.sportScope === 'ultimate' ? 'selected' : ''}>Ultimate Frisbee</option>
+                                    </select>
+                                    <select onchange="saveUserFilters({ ...state.savedFilters, focus: this.value })" class="px-3 py-2 rounded-xl border border-gray-200 text-xs bg-white font-semibold">
+                                        <option value="performance" ${state.savedFilters.focus === 'performance' ? 'selected' : ''}>Focus: Preparazione atletica / Performance</option>
+                                        <option value="injury_prevention" ${state.savedFilters.focus === 'injury_prevention' ? 'selected' : ''}>Focus: Prevenzione infortuni</option>
+                                        <option value="tactics" ${state.savedFilters.focus === 'tactics' ? 'selected' : ''}>Focus: Tattica</option>
+                                        <option value="eco_tgfu" ${state.savedFilters.focus === 'eco_tgfu' ? 'selected' : ''}>Focus: Ecological Dynamics / TGfU</option>
+                                        <option value="psychology_pedagogy" ${state.savedFilters.focus === 'psychology_pedagogy' ? 'selected' : ''}>Focus: Psicologia &amp; Pedagogia</option>
+                                        <option value="innovation" ${state.savedFilters.focus === 'innovation' ? 'selected' : ''}>Focus: Innovazione cross-sport</option>
+                                    </select>
+                                    <select onchange="saveUserFilters({ ...state.savedFilters, ageBand: this.value })" class="px-3 py-2 rounded-xl border border-gray-200 text-xs bg-white font-semibold">
+                                        <option value="U6-U19" ${state.savedFilters.ageBand === 'U6-U19' ? 'selected' : ''}>Età: Attività di Base → U19</option>
+                                        <option value="base" ${state.savedFilters.ageBand === 'base' ? 'selected' : ''}>Età: Attività di Base</option>
+                                        <option value="academy" ${state.savedFilters.ageBand === 'academy' ? 'selected' : ''}>Età: Settore Giovanile / U19</option>
+                                    </select>
+                                    <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 text-xs bg-gray-50 font-semibold cursor-pointer">
+                                        <input type="checkbox" ${state.savedFilters.includePerformance ? 'checked' : ''} onchange="saveUserFilters({ ...state.savedFilters, includePerformance: this.checked })" class="rounded text-pitch">
+                                        <span>Includi performance</span>
+                                    </label>
                                 </div>
                             </section>
 
@@ -940,8 +1090,8 @@
                                 </button>
                                 <button type="button" onclick="switchTab('compare')" class="text-left bg-white rounded-3xl border border-gray-200 hover:border-pitch p-5 shadow-sm transition-all space-y-1.5">
                                     <p class="text-[11px] font-bold uppercase tracking-wider text-pitch">Modelli</p>
-                                    <h3 class="text-base font-extrabold text-gray-900">Nazionali &amp; Passo Corese</h3>
-                                    <p class="text-xs text-gray-600">Confronto con le federazioni internazionali, documento FIGC e logo SS PC.</p>
+                                    <h3 class="text-base font-extrabold text-gray-900">Metodologia Passo Corese &amp; Internazionali</h3>
+                                    <p class="text-xs text-gray-600">Prima la Metodologia Passo Corese, poi le metodologie internazionali e FIGC.</p>
                                 </button>
                                 <button type="button" onclick="switchTab('archive')" class="text-left bg-white rounded-3xl border border-gray-200 hover:border-pitch p-5 shadow-sm transition-all space-y-1.5">
                                     <p class="text-[11px] font-bold uppercase tracking-wider text-pitch">Consultazione</p>
@@ -975,7 +1125,8 @@
                                     <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900">Pubblicazione della settimana</h2>
                                 </div>
                                 <div class="flex flex-wrap gap-2">
-                                    <button onclick="openDailyRandomStudy()" class="px-4 py-2.5 rounded-xl bg-pitch hover:bg-pitch-light text-white text-xs font-bold shadow-sm">&#10024; Studio del giorno</button>
+                                    <button onclick="openWeeklyStudyNow()" class="px-4 py-2.5 rounded-xl bg-pitch hover:bg-pitch-light text-white text-xs font-bold shadow-sm">&#128240; Studio della settimana</button>
+                                    <button onclick="openDailyRandomStudy()" class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-pitch border border-emerald-200 text-xs font-bold">&#10024; Studio del giorno</button>
                                     <button onclick="openRandomArticle(false)" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold">&#127922; Random</button>
                                     <button onclick="enableNotifications()" class="px-4 py-2.5 rounded-xl border border-emerald-200 bg-pitch-soft text-pitch text-xs font-bold">${notifStatus === 'granted' ? '&#10003; Notifiche attive' : '&#128276; Attiva notifica'}</button>
                                 </div>
@@ -1010,7 +1161,7 @@
                         <div class="space-y-5">
                             <div class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-2">
                                 <h2 class="text-2xl font-extrabold text-gray-900">Confronta le altre metodologie</h2>
-                                <p class="text-sm text-gray-600">La ricerca scientifica universitaria resta la fonte primaria; qui trovi i modelli metodologici con bandiere delle nazionali e il logo Passo Corese.</p>
+                                <p class="text-sm text-gray-600">La ricerca scientifica universitaria resta la fonte primaria; in apertura trovi la Metodologia Passo Corese Calcio, seguita dalle metodologie internazionali (Spagnola, Portoghese, Olandese, Inglese, Tedesca e Italiana FIGC).</p>
                             </div>
                             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                 ${INTERNATIONAL_MODELS.map(m => m.isInternal ? `
@@ -1026,7 +1177,7 @@
                                 ` : `
                                     <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="bg-white rounded-3xl border border-gray-200 hover:border-emerald-400 p-5 shadow-sm flex flex-col gap-2.5">
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[10px] font-bold uppercase">Modello Internazionale</span>
+                                            <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[10px] font-bold uppercase">Metodologia Internazionale</span>
                                             ${renderFlagBadge(m.flagCode, m.nome)}
                                         </div>
                                         <h3 class="text-base font-extrabold text-gray-900">${escapeHtml(m.nome)}</h3>
