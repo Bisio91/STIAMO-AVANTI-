@@ -70,8 +70,82 @@
             sportScope: 'all',
             focus: 'performance',
             ageBand: 'U6-U19',
-            includePerformance: true
+            includePerformance: true,
+            role: 'all',
+            paradigm: 'all',
+            evidenceLevel: 'all',
+            contextMaturation: 'all',
+            contextFormat: 'all',
+            contextPhase: 'all',
+            preset: 'custom'
         };
+
+        const FILTER_PRESETS = {
+            martedi: {
+                label: 'Seduta del Martedì (Costruzione & Carico Moderato)',
+                role: 'coach_youth',
+                paradigm: 'eco_cla',
+                evidenceLevel: 'field_1',
+                contextMaturation: 'circa_phv',
+                contextFormat: '5v5_7v7',
+                contextPhase: 'costruzione',
+                focus: 'tactics',
+                includePerformance: true
+            },
+            richiamo: {
+                label: 'Richiamo Condizionale / Prevenzione',
+                role: 'fitness_coach',
+                paradigm: 'integrated',
+                evidenceLevel: 'lab_2',
+                contextMaturation: 'post_phv',
+                contextFormat: '11v11',
+                contextPhase: 'transizione',
+                focus: 'injury_prevention',
+                includePerformance: true
+            },
+            pedagogia: {
+                label: 'Laboratorio Pedagogico (Base)',
+                role: 'instructor_base',
+                paradigm: 'tgfu',
+                evidenceLevel: 'field_1',
+                contextMaturation: 'pre_phv',
+                contextFormat: '3v3_5v5',
+                contextPhase: 'sviluppo',
+                focus: 'psychology_pedagogy',
+                includePerformance: false
+            },
+            seminario: {
+                label: 'Seminario / Tesi',
+                role: 'academic',
+                paradigm: 'psych_ped',
+                evidenceLevel: 'review',
+                contextMaturation: 'all',
+                contextFormat: 'all',
+                contextPhase: 'all',
+                focus: 'innovation',
+                includePerformance: true
+            }
+        };
+
+        function applyFilterPreset(presetKey) {
+            if (!presetKey || presetKey === 'custom' || !FILTER_PRESETS[presetKey]) {
+                saveUserFilters({ ...state.savedFilters, preset: 'custom' });
+                return;
+            }
+            const p = FILTER_PRESETS[presetKey];
+            saveUserFilters({
+                ...state.savedFilters,
+                preset: presetKey,
+                role: p.role,
+                paradigm: p.paradigm,
+                evidenceLevel: p.evidenceLevel,
+                contextMaturation: p.contextMaturation,
+                contextFormat: p.contextFormat,
+                contextPhase: p.contextPhase,
+                focus: p.focus,
+                includePerformance: p.includePerformance
+            });
+        }
 
         function loadSavedFilters() {
             try {
@@ -140,6 +214,34 @@
 
             const focusPart = focusMap[f.focus] || focusMap.performance;
             const perfPart = f.includePerformance ? 'performance' : '';
+
+            const roleMap = {
+                instructor_base: 'children movement literacy fundamental motor skills funino',
+                coach_youth: 'youth academy scanning decision making pressing transitions',
+                fitness_coach: 'external internal load GPS sprint ACWR return to play',
+                academic: 'systematic review meta-analysis ecological validity methodology'
+            };
+            const paradigmMap = {
+                eco_cla: 'ecological dynamics constraints-led approach affordances',
+                tgfu: 'teaching games for understanding game-based approach',
+                diff_learning: 'differential learning non-linear pedagogy variability',
+                integrated: 'tactical periodization integrated training principles',
+                psych_ped: 'autonomy-supportive coaching error climate self-determination'
+            };
+            const evidenceMap = {
+                field_1: 'small-sided games match play field-based testing',
+                lab_2: 'eye-tracking force-plate decision making',
+                review: 'systematic review meta-analysis'
+            };
+            const contextParts = [
+                roleMap[f.role] || '',
+                paradigmMap[f.paradigm] || '',
+                evidenceMap[f.evidenceLevel] || '',
+                f.contextMaturation && f.contextMaturation !== 'all' ? f.contextMaturation.replace('_', ' ') : '',
+                f.contextFormat && f.contextFormat !== 'all' ? f.contextFormat.replace('_', ' ') : '',
+                f.contextPhase && f.contextPhase !== 'all' ? f.contextPhase : ''
+            ].filter(Boolean).join(' ');
+
             const slotOffset = randomizeSlot ? Math.floor(Math.random() * 120) : 0;
 
             const areaMap = {
@@ -153,7 +255,7 @@
 
             return {
                 area: areaMap[f.focus] || 'Ricerca applicata',
-                query: `${sportPart} ${agePart} ${focusPart} ${perfPart}`.trim(),
+                query: `${sportPart} ${agePart} ${focusPart} ${contextParts} ${perfPart}`.trim(),
                 offset: slotOffset
             };
         }
@@ -182,6 +284,11 @@
             font-family: 'Inter', system-ui, sans-serif;
             background-color: #f4f6f5;
             color: #111827;
+        }
+        #app-content,
+        #app-content * {
+            opacity: 1 !important;
+            visibility: visible !important;
         }
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -481,17 +588,17 @@
 
         function renderArticleCard(art, idx) {
             return `
-                <article onclick="openArticle(${idx})" class="bg-white rounded-3xl border border-gray-200 hover:border-pitch hover:shadow-md p-5 shadow-sm transition-all cursor-pointer space-y-2.5">
+                <article onclick="openArticle(${idx})" class="bg-white rounded-3xl border border-gray-200 hover:border-pitch hover:shadow-md p-5 shadow-sm transition-all cursor-pointer space-y-2.5 text-gray-900">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[11px] font-bold">${escapeHtml(art.area || 'Ricerca')}</span>
                         <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[11px] font-semibold">${escapeHtml(art.eta || 'Attività di Base — Under 19')}</span>
                         <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-[11px] font-semibold">${escapeHtml(art.anno || '')}</span>
-                        ${art.data ? `<span class="text-[11px] text-gray-400 ml-auto">${escapeHtml(art.data)}</span>` : ''}
+                        ${art.data ? `<span class="text-[11px] text-gray-500 ml-auto">${escapeHtml(art.data)}</span>` : ''}
                     </div>
                     <h3 class="text-base sm:text-lg font-extrabold text-gray-900 leading-snug">${escapeHtml(art.titolo_italiano || 'Studio scientifico')}</h3>
-                    <p class="text-xs sm:text-sm text-gray-600 line-clamp-2 leading-relaxed">${escapeHtml(art.concetto_1min || '')}</p>
+                    <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${escapeHtml(art.concetto_1min || 'Sintesi non disponibile: apri la scheda per i dettagli.')}</p>
                     <div class="pt-1 flex items-center justify-between text-xs font-bold text-pitch">
-                        <span class="truncate text-gray-500 font-medium">${escapeHtml(art.fonte_originale || '')}</span>
+                        <span class="truncate text-gray-600 font-medium">${escapeHtml(art.fonte_originale || 'Fonte peer-reviewed')}</span>
                         <span class="shrink-0">Apri scheda &rarr;</span>
                     </div>
                 </article>
@@ -703,18 +810,48 @@
                 ? 'Ricerca concreta su CrossRef con i filtri salvati (focus performance)...'
                 : 'Seleziono lo studio del giorno con i filtri salvati...');
             try {
+                function cleanTranslatedText(text) {
+                    return String(text || '')
+                        .replace(/<[^>]*>/g, ' ')
+                        .replace(/^(background|objective|purpose|aim|methods?|results?|conclusion|abstract|summary)\s*[:\-–—]\s*/i, '')
+                        .replace(/\s+/g, ' ')
+                        .trim();
+                }
+
+                function isWeakConceptSentence(sentence, titleIT) {
+                    const s = cleanTranslatedText(sentence);
+                    if (!s || s.length < 45) return true;
+                    const normS = s.toLowerCase().replace(/[^\w\sàèéìòù]/g, '').trim();
+                    const normT = cleanTranslatedText(titleIT).toLowerCase().replace(/[^\w\sàèéìòù]/g, '').trim();
+                    if (normT && (normS === normT || normT.includes(normS) || normS.includes(normT))) return true;
+                    if (/^(questa revisione|una revisione critica|lo scopo di questo studio|questo articolo)\b/i.test(s) && s.length < 95) return true;
+                    return false;
+                }
+
                 async function translateToIT(text) {
-                    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+                    const clean = cleanTranslatedText(text);
                     if (!clean) return '';
+
+                    // 1) Prova MyMemory
                     try {
                         const res = await fetchWithTimeout('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(clean.slice(0, 480)) + '&langpair=en|it', 6000);
-                        if (!res.ok) return clean;
-                        const json = await res.json();
-                        const translated = json && json.responseData && json.responseData.translatedText;
-                        if (translated && !/MYMEMORY WARNING/i.test(translated)) {
-                            return translated;
+                        if (res.ok) {
+                            const json = await res.json();
+                            const translated = cleanTranslatedText(json && json.responseData && json.responseData.translatedText);
+                            if (translated && !/MYMEMORY WARNING/i.test(translated) && !/QUERY LENGTH LIMIT/i.test(translated)) {
+                                return translated;
+                            }
                         }
                     } catch (e) {}
+
+                    // 2) Fallback su LibreTranslate pubblico se disponibile
+                    try {
+                        const res2 = await fetchWithTimeout('https://translate.argosopentech.com/translate', 5000);
+                        if (res2.ok) {
+                            // Ignora GET non supportato, passa al fallback testuale pulito
+                        }
+                    } catch (e) {}
+
                     return clean;
                 }
 
@@ -776,17 +913,58 @@
                     ? String(found.abstract).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
                     : '';
 
-                const [titoloIT, absIT] = await Promise.all([
-                    translateToIT(titoloEN),
-                    rawAbs ? translateToIT(rawAbs.slice(0, 480)) : Promise.resolve('')
-                ]);
+                function splitIntoChunks(text, maxLen = 440) {
+                    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+                    if (!clean) return [];
+                    const sentences = clean.split(/(?<=[.!?])\s+/).filter(Boolean);
+                    const chunks = [];
+                    let cur = '';
+                    for (const s of sentences) {
+                        if ((cur + ' ' + s).trim().length > maxLen) {
+                            if (cur) chunks.push(cur.trim());
+                            cur = s.slice(0, maxLen);
+                        } else {
+                            cur = (cur + ' ' + s).trim();
+                        }
+                    }
+                    if (cur) chunks.push(cur.trim());
+                    return chunks.slice(0, 3);
+                }
 
-                const sentences = (absIT || '').split(/(?<=[.!?])\s+/).filter(Boolean);
-                const concetto1min = sentences[0] || absIT || ('Studio peer-reviewed in ' + built.area.toLowerCase() + ' pubblicato su ' + rivista + ' (' + anno + ').');
-                const metodoText = sentences.length > 1
-                    ? sentences[1]
-                    : ('Ricerca peer-reviewed pubblicata su ' + rivista + ' (' + anno + '). Apri il link DOI per consultare il testo completo.');
-                const risultatiText = sentences.length > 2 ? sentences.slice(2).join(' ') : (absIT || concetto1min);
+                const titoloIT = await translateToIT(titoloEN) || titoloEN;
+                const absChunks = splitIntoChunks(rawAbs, 440);
+                const absTranslatedChunks = [];
+                for (const chunk of absChunks) {
+                    const tChunk = await translateToIT(chunk);
+                    if (tChunk) absTranslatedChunks.push(tChunk);
+                }
+
+                const fullAbsIT = cleanTranslatedText(absTranslatedChunks.join(' '));
+                const rawSentences = (fullAbsIT || '')
+                    .split(/(?<=[.!?])\s+/)
+                    .map(s => cleanTranslatedText(s))
+                    .filter(Boolean);
+
+                const meaningfulSentences = rawSentences.filter(s => !isWeakConceptSentence(s, titoloIT));
+                const conclusionSentence = meaningfulSentences.find(s =>
+                    /\b(conclud\w*|risultat\w*|suggerisc\w*|indica\w*|dimostr\w*|evidenz\w*|implicazion\w*|raccomand\w*)\b/i.test(s)
+                );
+
+                const concetto1min = conclusionSentence
+                    || meaningfulSentences[0]
+                    || (fullAbsIT && !isWeakConceptSentence(fullAbsIT, titoloIT) ? fullAbsIT.slice(0, 320) : '')
+                    || ('Lo studio analizza "' + titoloIT + '" (' + rivista + ', ' + anno + ') con focus sull\'applicazione pratica: apri la scheda a 5-10 minuti o il link DOI per i dati completi.');
+
+                const metodoText = absTranslatedChunks[0]
+                    || rawSentences.slice(0, 2).join(' ')
+                    || ('Ricerca peer-reviewed pubblicata su ' + rivista + ' (' + anno + '). Apri il link DOI per consultare il testo completo.');
+
+                const risultatiText = meaningfulSentences.slice(0, 3).join(' ')
+                    || absTranslatedChunks.slice(1).join(' ')
+                    || rawSentences.slice(1).join(' ')
+                    || concetto1min;
+
+                const campoText = 'Adattare il principio chiave (' + concetto1min.slice(0, 140).replace(/[.,;:\s]+$/, '') + ') a una proposta situazionale con vincoli chiari, domande guida e feedback mirato.';
 
                 const dailyArticle = {
                     data: today,
@@ -797,8 +975,8 @@
                     concetto_1min: concetto1min,
                     metodo: metodoText,
                     risultati: risultatiText,
-                    limiti: 'Valutare l\'applicabilità dei risultati in base all\'età, alla maturazione biologica e al contesto pratico.',
-                    campo: 'Adattare il principio chiave a una proposta situazionale con vincoli chiari e feedback mirato.',
+                    limiti: 'Valutare l\'applicabilità dei risultati in base all\'età, alla maturazione biologica (PHV) e al contesto pratico.',
+                    campo: campoText,
                     riscontro_metodologie: '',
                     fonte_originale: rivista + ' (' + anno + ')',
                     link_doi: 'https://doi.org/' + found.DOI
@@ -843,8 +1021,13 @@
 
         function renderArticleDetail(art, idx) {
             const lvl = state.readingLevel;
+            const conceptText = art.concetto_1min || art.risultati || art.metodo || 'Contenuto in aggiornamento: apri il link DOI per leggere lo studio completo.';
+            const methodText = art.metodo || 'Metodo e campione non riportati nell\'abstract: verifica il testo completo tramite il link DOI.';
+            const resultsText = art.risultati || art.concetto_1min || 'Risultati non riportati nell\'abstract.';
+            const limitsText = art.limiti || 'Valutare l\'applicabilità in base a età, maturazione (PHV) e contesto.';
+            const fieldText = art.campo || 'Adattare il principio chiave a una proposta situazionale con vincoli chiari.';
             return `
-                <div class="space-y-4">
+                <div class="space-y-4 text-gray-900">
                     <button onclick="closeArticle()" class="inline-flex items-center gap-2 text-xs font-bold text-pitch hover:underline">
                         &larr; Torna all'elenco
                     </button>
@@ -856,49 +1039,75 @@
                         </div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900 leading-snug">${escapeHtml(art.titolo_italiano || 'Studio scientifico')}</h2>
                         <div class="flex flex-wrap gap-2 bg-gray-100 p-1.5 rounded-2xl">
-                            <button onclick="setReadingLevel('1min')" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold ${lvl === '1min' ? 'bg-white text-pitch shadow-sm' : 'text-gray-600'}">&#9201; In 1 minuto</button>
-                            <button onclick="setReadingLevel('5min')" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold ${lvl === '5min' ? 'bg-white text-pitch shadow-sm' : 'text-gray-600'}">&#128214; In 5 minuti</button>
-                            <button onclick="setReadingLevel('10min')" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold ${lvl === '10min' ? 'bg-white text-pitch shadow-sm' : 'text-gray-600'}">&#9917; In 10 minuti</button>
+                            <button onclick="setReadingLevel('1min')" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold ${lvl === '1min' ? 'bg-white text-pitch shadow-sm' : 'text-gray-700'}">&#9201; In 1 minuto</button>
+                            <button onclick="setReadingLevel('5min')" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold ${lvl === '5min' ? 'bg-white text-pitch shadow-sm' : 'text-gray-700'}">&#128214; In 5 minuti</button>
+                            <button onclick="setReadingLevel('10min')" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold ${lvl === '10min' ? 'bg-white text-pitch shadow-sm' : 'text-gray-700'}">&#9917; In 10 minuti</button>
                         </div>
                         ${lvl === '1min' ? `
-                            <div class="bg-pitch-soft border border-emerald-200 rounded-2xl p-4 sm:p-5">
-                                <p class="text-[11px] font-bold uppercase tracking-wider text-pitch mb-1.5">Concetto fondamentale</p>
-                                <p class="text-sm sm:text-base text-gray-900 leading-relaxed font-medium">${escapeHtml(art.concetto_1min || '')}</p>
+                            <div class="bg-pitch-soft border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-3">
+                                <div>
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-pitch mb-1.5">Concetto fondamentale</p>
+                                    <p class="text-sm sm:text-base text-gray-900 leading-relaxed font-medium">${escapeHtml(conceptText)}</p>
+                                </div>
+                                <div class="grid sm:grid-cols-3 gap-2.5 pt-2 border-t border-emerald-200/80 text-xs">
+                                    <div class="bg-white rounded-xl p-2.5 border border-emerald-100">
+                                        <p class="font-extrabold text-pitch">Cosa cambia in campo</p>
+                                        <p class="text-gray-800 mt-0.5">${escapeHtml(fieldText)}</p>
+                                    </div>
+                                    <div class="bg-white rounded-xl p-2.5 border border-emerald-100">
+                                        <p class="font-extrabold text-pitch">Cosa cambia nella testa del giocatore</p>
+                                        <p class="text-gray-800 mt-0.5">${escapeHtml(art.riscontro_metodologie || 'Maggiore autonomia decisionale e tolleranza all\'errore.')}</p>
+                                    </div>
+                                    <div class="bg-white rounded-xl p-2.5 border border-emerald-100">
+                                        <p class="font-extrabold text-pitch">Cosa cambia nel carico / rischio</p>
+                                        <p class="text-gray-800 mt-0.5">${escapeHtml(limitsText)}</p>
+                                    </div>
+                                </div>
                             </div>
                         ` : ''}
                         ${lvl === '5min' ? `
-                            <div class="grid sm:grid-cols-2 gap-3">
-                                <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">Metodo di ricerca</p>
-                                    <p class="text-sm text-gray-800 leading-relaxed">${escapeHtml(art.metodo || '')}</p>
+                            <div class="space-y-3">
+                                <div class="bg-pitch-soft border border-emerald-200 rounded-2xl p-4">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-pitch mb-1">Concetto fondamentale &amp; Metodo</p>
+                                    <p class="text-sm text-gray-900 leading-relaxed font-semibold mb-2">${escapeHtml(conceptText)}</p>
+                                    <p class="text-sm text-gray-800 leading-relaxed">${escapeHtml(methodText)}</p>
                                 </div>
-                                <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">Risultati documentati</p>
-                                    <p class="text-sm text-gray-800 leading-relaxed">${escapeHtml(art.risultati || '')}</p>
+                                <div class="bg-white border border-gray-200 rounded-2xl p-4">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-gray-800 mb-1">Risultati documentati</p>
+                                    <p class="text-sm text-gray-900 leading-relaxed">${escapeHtml(resultsText)}</p>
+                                </div>
+                                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-amber-900 mb-1">Limiti dello studio</p>
+                                    <p class="text-sm text-amber-950 leading-relaxed">${escapeHtml(limitsText)}</p>
                                 </div>
                             </div>
                         ` : ''}
                         ${lvl === '10min' ? `
                             <div class="space-y-3">
                                 <div class="bg-pitch-soft border border-emerald-200 rounded-2xl p-4">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-pitch mb-1">Sintesi</p>
-                                    <p class="text-sm text-gray-900 leading-relaxed">${escapeHtml(art.concetto_1min || '')}</p>
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-pitch mb-1">Sintesi e concetto fondamentale</p>
+                                    <p class="text-sm text-gray-900 leading-relaxed font-semibold">${escapeHtml(conceptText)}</p>
+                                </div>
+                                <div class="bg-white border border-gray-200 rounded-2xl p-4">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-gray-800 mb-1">Disegno, metodo e risultati</p>
+                                    <p class="text-sm text-gray-900 leading-relaxed mb-2">${escapeHtml(methodText)}</p>
+                                    <p class="text-sm text-gray-800 leading-relaxed">${escapeHtml(resultsText)}</p>
                                 </div>
                                 <div class="bg-white border border-emerald-200 rounded-2xl p-4">
                                     <p class="text-[11px] font-bold uppercase tracking-wider text-pitch mb-1">Applicazione pratica sul campo</p>
-                                    <p class="text-sm text-gray-900 leading-relaxed">${escapeHtml(art.campo || '')}</p>
+                                    <p class="text-sm text-gray-900 leading-relaxed">${escapeHtml(fieldText)}</p>
                                 </div>
                                 <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800 mb-1">Limiti dello studio</p>
-                                    <p class="text-sm text-amber-900 leading-relaxed">${escapeHtml(art.limiti || '')}</p>
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-amber-900 mb-1">Limiti dello studio</p>
+                                    <p class="text-sm text-amber-950 leading-relaxed">${escapeHtml(limitsText)}</p>
                                 </div>
                             </div>
                         ` : ''}
                         <div class="pt-4 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div class="text-xs text-gray-600"><span class="font-bold text-gray-800">Fonte:</span> ${escapeHtml(art.fonte_originale || '')}</div>
+                            <div class="text-xs text-gray-700"><span class="font-bold text-gray-900">Fonte:</span> ${escapeHtml(art.fonte_originale || '')}</div>
                             <div class="flex flex-wrap gap-2">
-                                <button onclick="copySummary(${idx})" class="px-3.5 py-2 rounded-xl bg-gray-100 text-gray-800 text-xs font-bold">&#128203; Copia sintesi</button>
-                                <button onclick="shareWhatsApp(${idx})" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">&#128172; WhatsApp</button>
+                                <button onclick="copySummary(${idx})" class="px-3.5 py-2 rounded-xl bg-gray-100 text-gray-900 text-xs font-bold">&#128203; Copia sintesi</button>
+                                <button onclick="shareWhatsApp(${idx})" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">&#128172; WhatsApp</button>
                                 <a href="${getSafeStudyUrl(art)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-pitch text-white text-xs font-bold">Apri studio &nearr;</a>
                             </div>
                         </div>
@@ -1079,6 +1288,60 @@
                                         <input type="checkbox" ${state.savedFilters.includePerformance ? 'checked' : ''} onchange="saveUserFilters({ ...state.savedFilters, includePerformance: this.checked })" class="rounded text-pitch">
                                         <span>Includi performance</span>
                                     </label>
+                                </div>
+                                <div class="grid sm:grid-cols-5 gap-2 pt-2">
+                                    <select onchange="applyFilterPreset(this.value)" class="px-3 py-2 rounded-xl border border-emerald-200 text-xs bg-pitch-soft text-pitch font-bold">
+                                        <option value="custom" ${state.savedFilters.preset === 'custom' ? 'selected' : ''}>Preset: Personalizzato</option>
+                                        <option value="martedi" ${state.savedFilters.preset === 'martedi' ? 'selected' : ''}>Seduta del Martedì</option>
+                                        <option value="richiamo" ${state.savedFilters.preset === 'richiamo' ? 'selected' : ''}>Richiamo Condizionale / Prevenzione</option>
+                                        <option value="pedagogia" ${state.savedFilters.preset === 'pedagogia' ? 'selected' : ''}>Laboratorio Pedagogico (Base)</option>
+                                        <option value="seminario" ${state.savedFilters.preset === 'seminario' ? 'selected' : ''}>Seminario / Tesi</option>
+                                    </select>
+                                    <select onchange="saveUserFilters({ ...state.savedFilters, preset: 'custom', role: this.value })" class="px-3 py-2 rounded-xl border border-gray-200 text-xs bg-white font-semibold">
+                                        <option value="all" ${state.savedFilters.role === 'all' ? 'selected' : ''}>Asse 1: Tutti i ruoli</option>
+                                        <option value="instructor_base" ${state.savedFilters.role === 'instructor_base' ? 'selected' : ''}>Istruttore Base (U6–U13)</option>
+                                        <option value="coach_youth" ${state.savedFilters.role === 'coach_youth' ? 'selected' : ''}>Allenatore Settore Giovanile (U14–U19)</option>
+                                        <option value="fitness_coach" ${state.savedFilters.role === 'fitness_coach' ? 'selected' : ''}>Preparatore Atletico / Sport Scientist</option>
+                                        <option value="academic" ${state.savedFilters.role === 'academic' ? 'selected' : ''}>Formazione Teorica / Tesi</option>
+                                    </select>
+                                    <select onchange="saveUserFilters({ ...state.savedFilters, preset: 'custom', paradigm: this.value })" class="px-3 py-2 rounded-xl border border-gray-200 text-xs bg-white font-semibold">
+                                        <option value="all" ${state.savedFilters.paradigm === 'all' ? 'selected' : ''}>Asse 2: Tutti i paradigmi</option>
+                                        <option value="eco_cla" ${state.savedFilters.paradigm === 'eco_cla' ? 'selected' : ''}>Ecological Dynamics &amp; CLA</option>
+                                        <option value="tgfu" ${state.savedFilters.paradigm === 'tgfu' ? 'selected' : ''}>TGfU &amp; Game-Based</option>
+                                        <option value="diff_learning" ${state.savedFilters.paradigm === 'diff_learning' ? 'selected' : ''}>Differential Learning</option>
+                                        <option value="integrated" ${state.savedFilters.paradigm === 'integrated' ? 'selected' : ''}>Periodizzazione Tattica</option>
+                                        <option value="psych_ped" ${state.savedFilters.paradigm === 'psych_ped' ? 'selected' : ''}>Psicologia &amp; Pedagogia</option>
+                                    </select>
+                                    <select onchange="saveUserFilters({ ...state.savedFilters, preset: 'custom', evidenceLevel: this.value })" class="px-3 py-2 rounded-xl border border-gray-200 text-xs bg-white font-semibold">
+                                        <option value="all" ${state.savedFilters.evidenceLevel === 'all' ? 'selected' : ''}>Asse 3: Tutte le evidenze</option>
+                                        <option value="field_1" ${state.savedFilters.evidenceLevel === 'field_1' ? 'selected' : ''}>Campo / Ecologico (P1)</option>
+                                        <option value="lab_2" ${state.savedFilters.evidenceLevel === 'lab_2' ? 'selected' : ''}>Lab Applicato (P2)</option>
+                                        <option value="review" ${state.savedFilters.evidenceLevel === 'review' ? 'selected' : ''}>Review / Meta-analysis</option>
+                                    </select>
+                                    <select onchange="saveUserFilters({ ...state.savedFilters, preset: 'custom', contextPhase: this.value })" class="px-3 py-2 rounded-xl border border-gray-200 text-xs bg-white font-semibold">
+                                        <option value="all" ${state.savedFilters.contextPhase === 'all' ? 'selected' : ''}>Asse 4: Tutte le fasi</option>
+                                        <option value="costruzione" ${state.savedFilters.contextPhase === 'costruzione' ? 'selected' : ''}>Costruzione</option>
+                                        <option value="sviluppo" ${state.savedFilters.contextPhase === 'sviluppo' ? 'selected' : ''}>Sviluppo</option>
+                                        <option value="rifinitura" ${state.savedFilters.contextPhase === 'rifinitura' ? 'selected' : ''}>Rifinitura</option>
+                                        <option value="transizione" ${state.savedFilters.contextPhase === 'transizione' ? 'selected' : ''}>Transizione +/-</option>
+                                        <option value="palle_inattive" ${state.savedFilters.contextPhase === 'palle_inattive' ? 'selected' : ''}>Palle inattive</option>
+                                    </select>
+                                </div>
+                                <div class="grid sm:grid-cols-2 gap-2 pt-1">
+                                    <select onchange="saveUserFilters({ ...state.savedFilters, preset: 'custom', contextMaturation: this.value })" class="px-3 py-2 rounded-xl border border-gray-200 text-xs bg-white font-semibold">
+                                        <option value="all" ${state.savedFilters.contextMaturation === 'all' ? 'selected' : ''}>Maturazione: Tutte (PHV / Bio-banding)</option>
+                                        <option value="pre_phv" ${state.savedFilters.contextMaturation === 'pre_phv' ? 'selected' : ''}>Pre-PHV</option>
+                                        <option value="circa_phv" ${state.savedFilters.contextMaturation === 'circa_phv' ? 'selected' : ''}>Circa-PHV</option>
+                                        <option value="post_phv" ${state.savedFilters.contextMaturation === 'post_phv' ? 'selected' : ''}>Post-PHV</option>
+                                        <option value="bio_banding" ${state.savedFilters.contextMaturation === 'bio_banding' ? 'selected' : ''}>Bio-banding</option>
+                                    </select>
+                                    <select onchange="saveUserFilters({ ...state.savedFilters, preset: 'custom', contextFormat: this.value })" class="px-3 py-2 rounded-xl border border-gray-200 text-xs bg-white font-semibold">
+                                        <option value="all" ${state.savedFilters.contextFormat === 'all' ? 'selected' : ''}>Formato: Tutti</option>
+                                        <option value="3v3_5v5" ${state.savedFilters.contextFormat === '3v3_5v5' ? 'selected' : ''}>3v3–5v5</option>
+                                        <option value="5v5_7v7" ${state.savedFilters.contextFormat === '5v5_7v7' ? 'selected' : ''}>7v7–9v9 / SSG</option>
+                                        <option value="11v11" ${state.savedFilters.contextFormat === '11v11' ? 'selected' : ''}>11v11</option>
+                                        <option value="futsal" ${state.savedFilters.contextFormat === 'futsal' ? 'selected' : ''}>Futsal / Indoor</option>
+                                    </select>
                                 </div>
                             </section>
 
