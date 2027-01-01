@@ -92,7 +92,7 @@
 
     <header class="bg-pitch text-white shadow-md sticky top-0 z-40">
         <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('saturday')">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
                 <div class="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center text-xl font-black border border-white/20">
                     &#9917;
                 </div>
@@ -102,8 +102,11 @@
                     <p class="text-[10px] text-emerald-200/90 font-normal leading-tight">Da un'idea di Alessandro Biscetti &amp; Luca Salvi</p>
                 </div>
             </div>
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
-                <button id="tab-saturday" onclick="switchTab('saturday')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap bg-white text-pitch shadow-sm">
+            <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full py-0.5" aria-label="Navigazione principale">
+                <button id="tab-home" onclick="switchTab('home')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap bg-white text-pitch shadow-sm">
+                    Home
+                </button>
+                <button id="tab-saturday" onclick="switchTab('saturday')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap text-emerald-50 hover:bg-white/10">
                     Sabato 08:00
                 </button>
                 <button id="tab-archive" onclick="switchTab('archive')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap text-emerald-50 hover:bg-white/10">
@@ -115,7 +118,7 @@
                 <button id="tab-settings" onclick="switchTab('settings')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap text-emerald-50 hover:bg-white/10">
                     Collegamento
                 </button>
-            </div>
+            </nav>
         </div>
     </header>
 
@@ -298,7 +301,7 @@
         };
 
         const state = {
-            activeTab: 'saturday',
+            activeTab: 'home',
             articles: [...SAMPLE_ARTICLES],
             isCustomData: false,
             sheetUrl: localStorage.getItem('stiamo_avanti_sheet_url') || '',
@@ -308,7 +311,8 @@
             searchQuery: '',
             filterArea: '',
             filterAge: '',
-            filterYear: ''
+            filterYear: '',
+            isFetchingDaily: false
         };
 
         function switchTab(tab) {
@@ -320,7 +324,7 @@
         }
 
         function updateTabButtons() {
-            const tabs = ['saturday', 'archive', 'compare', 'settings'];
+            const tabs = ['home', 'saturday', 'archive', 'compare', 'settings'];
             tabs.forEach(t => {
                 const btn = document.getElementById('tab-' + t);
                 if (!btn) return;
@@ -363,6 +367,13 @@
             return 'https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent((art && art.titolo_italiano) || 'youth sport psychology');
         }
 
+        function fetchWithTimeout(url, timeoutMs = 8000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            return fetch(url, { signal: controller.signal })
+                .finally(() => clearTimeout(timer));
+        }
+
         function renderArticleCard(art, idx) {
             return `
                 <article onclick="openArticle(${idx})" class="bg-white rounded-3xl border border-gray-200 hover:border-pitch hover:shadow-md p-5 shadow-sm transition-all cursor-pointer space-y-2.5">
@@ -392,6 +403,23 @@
             ].filter(Boolean).join('\n');
         }
 
+        function copyTextFallback(text) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                return ok;
+            } catch (e) {
+                return false;
+            }
+        }
+
         function copySummary(idx) {
             const art = state.articles[idx];
             if (!art) return;
@@ -399,7 +427,9 @@
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text)
                     .then(() => showToast('Sintesi copiata negli appunti.'))
-                    .catch(() => showToast('Impossibile copiare automaticamente.'));
+                    .catch(() => showToast(copyTextFallback(text) ? 'Sintesi copiata negli appunti.' : 'Impossibile copiare automaticamente.'));
+            } else {
+                showToast(copyTextFallback(text) ? 'Sintesi copiata negli appunti.' : 'Impossibile copiare automaticamente.');
             }
         }
 
@@ -445,7 +475,7 @@
 
         async function loadArticlesFromSheet(url) {
             try {
-                const res = await fetch(url);
+                const res = await fetchWithTimeout(url, 9000);
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const csv = await res.text();
                 const lines = csv.split(/\r?\n/).filter(l => l.trim());
@@ -479,15 +509,17 @@
                     state.sheetUrl = url;
                     state.articles = parsed.reverse();
                     state.isCustomData = true;
+                    showToast('Archivio sincronizzato (' + parsed.length + ' studi).');
                     render();
                 }
             } catch (err) {
-                showToast('Errore nel caricamento del CSV.');
+                showToast('Errore nel caricamento del CSV (verifica pubblicazione sul web).');
             }
         }
 
         function openArticle(idx) {
             state.selectedArticleIndex = idx;
+            state.selectedModelDoc = null;
             state.readingLevel = '1min';
             render();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -529,7 +561,18 @@
             openDailyRandomStudy({ forceNew: true, reason: 'random' });
         }
 
+        function openFallbackStudyFromPool(reasonMsg) {
+            const pool = state.articles.filter(matchesRandomYouthSportFilters);
+            const list = pool.length ? pool : SAMPLE_ARTICLES;
+            const picked = list[Math.floor(Math.random() * list.length)];
+            state.articles = [picked, ...state.articles.filter(a => a.titolo_italiano !== picked.titolo_italiano)];
+            openArticle(0);
+            showToast(reasonMsg || 'Mostro uno studio verificato dall\'archivio locale.');
+        }
+
         async function openDailyRandomStudy(options = {}) {
+            if (state.isFetchingDaily) return;
+
             const romeNow = getRomeNowParts();
             const today = romeNow.dateKey;
             const forceNew = !!options.forceNew;
@@ -552,6 +595,7 @@
                 } catch (e) {}
             }
 
+            state.isFetchingDaily = true;
             showToast(shouldReleaseSaturday
                 ? 'Sabato 08:00: estraggo il nuovo articolo settimanale con i filtri salvati...'
                 : 'Seleziono e traduco uno studio con i filtri salvati...');
@@ -560,10 +604,12 @@
                     const clean = String(text || '').replace(/\s+/g, ' ').trim();
                     if (!clean) return '';
                     try {
-                        const res = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(clean.slice(0, 480)) + '&langpair=en|it');
+                        const res = await fetchWithTimeout('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(clean.slice(0, 480)) + '&langpair=en|it', 6000);
+                        if (!res.ok) return clean;
                         const json = await res.json();
-                        if (json && json.responseData && json.responseData.translatedText) {
-                            return json.responseData.translatedText;
+                        const translated = json && json.responseData && json.responseData.translatedText;
+                        if (translated && !/MYMEMORY WARNING/i.test(translated)) {
+                            return translated;
                         }
                     } catch (e) {}
                     return clean;
@@ -574,7 +620,8 @@
                     encodeURIComponent(topic.q) +
                     '&filter=from-pub-date:2018-01-01,type:journal-article&sort=is-referenced-by-count&order=desc&rows=45';
 
-                const res = await fetch(url);
+                const res = await fetchWithTimeout(url, 9000);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
                 const items = (data && data.message && data.message.items) ? data.message.items : [];
 
@@ -594,7 +641,7 @@
                 }
 
                 if (!found) {
-                    showToast('Nessuno studio idoneo con i filtri salvati al momento. Riprova.');
+                    openFallbackStudyFromPool('Nessun nuovo risultato remoto: apro uno studio verificato dell\'archivio.');
                     return;
                 }
 
@@ -650,7 +697,9 @@
                     ? 'Nuovo articolo del sabato 08:00 pubblicato con i filtri salvati!'
                     : 'Studio selezionato con i filtri salvati da ' + rivista + '!');
             } catch (err) {
-                showToast('Connessione non riuscita: riprova tra poco.');
+                openFallbackStudyFromPool('Connessione non riuscita: mostro uno studio verificato dell\'archivio.');
+            } finally {
+                state.isFetchingDaily = false;
             }
         }
 
@@ -736,6 +785,95 @@
             `;
         }
 
+        function renderInternalModelDoc(docKey) {
+            if (docKey === 'figc_stile') {
+                const d = FIGC_STILE_DOC;
+                return `
+                    <div class="space-y-4">
+                        <button onclick="state.selectedModelDoc=null; render();" class="inline-flex items-center gap-2 text-xs font-bold text-pitch hover:underline">&larr; Torna alle metodologie</button>
+                        <section class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-5">
+                            <div class="space-y-1">
+                                <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[10px] font-bold uppercase">Documento Ufficiale FIGC SGS</span>
+                                <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900">${escapeHtml(d.titolo)}</h2>
+                                <p class="text-xs text-gray-500">${escapeHtml(d.versione)}</p>
+                            </div>
+                            <p class="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-2xl p-4">${escapeHtml(d.intro)}</p>
+                            <div class="space-y-2.5">
+                                <h3 class="text-sm font-extrabold text-gray-900">10 Indicazioni pratiche</h3>
+                                <div class="grid sm:grid-cols-2 gap-3">
+                                    ${d.indicazioni.map(x => `
+                                        <div class="border border-gray-200 rounded-2xl p-3.5 bg-white">
+                                            <p class="text-xs font-extrabold text-pitch">${escapeHtml(x.nome)}</p>
+                                            <p class="text-xs text-gray-600 mt-1 leading-relaxed">${escapeHtml(x.dettaglio)}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div class="space-y-2.5">
+                                <h3 class="text-sm font-extrabold text-gray-900">I 4 Quadranti</h3>
+                                <div class="grid sm:grid-cols-2 gap-3">
+                                    ${d.quadranti.map(q => `
+                                        <div class="border border-emerald-200 bg-pitch-soft/50 rounded-2xl p-3.5">
+                                            <p class="text-xs font-extrabold text-gray-900">${escapeHtml(q.nome)}</p>
+                                            <p class="text-xs text-gray-700 mt-1">${escapeHtml(q.desc)}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <h3 class="text-sm font-extrabold text-gray-900">10 Chiavi di consapevolezza</h3>
+                                <ul class="list-disc pl-5 text-xs text-gray-700 space-y-1">
+                                    ${d.chiavi.map(k => `<li>${escapeHtml(k)}</li>`).join('')}
+                                </ul>
+                            </div>
+                            <div class="grid sm:grid-cols-3 gap-3">
+                                ${d.extra.map(e => `
+                                    <div class="border border-gray-200 rounded-2xl p-3.5 bg-gray-50">
+                                        <p class="text-xs font-extrabold text-gray-900">${escapeHtml(e.titolo)}</p>
+                                        <p class="text-xs text-gray-600 mt-1">${escapeHtml(e.desc)}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </section>
+                    </div>
+                `;
+            }
+
+            const d = PASSO_CORESE_DOC;
+            return `
+                <div class="space-y-4">
+                    <button onclick="state.selectedModelDoc=null; render();" class="inline-flex items-center gap-2 text-xs font-bold text-pitch hover:underline">&larr; Torna alle metodologie</button>
+                    <section class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-5">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="space-y-1">
+                                <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[10px] font-bold uppercase">Modello Locale / Club</span>
+                                <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900">${escapeHtml(d.titolo)}</h2>
+                                <p class="text-xs text-gray-500">${escapeHtml(d.versione)}</p>
+                            </div>
+                            ${renderPassoCoreseLogo()}
+                        </div>
+                        <p class="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-2xl p-4">${escapeHtml(d.intro)}</p>
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            ${d.pilastri.map(p => `
+                                <div class="border border-gray-200 rounded-2xl p-4 bg-white space-y-1">
+                                    <p class="text-sm font-extrabold text-pitch">${escapeHtml(p.nome)}</p>
+                                    <p class="text-xs text-gray-700">${escapeHtml(p.descrizione)}</p>
+                                    <p class="text-xs text-gray-500"><strong>Campo:</strong> ${escapeHtml(p.applicazione)}</p>
+                                    <p class="text-xs text-gray-800 font-semibold"><strong>Focus:</strong> ${escapeHtml(p.chiave)}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="border-t border-gray-200 pt-4">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-500 mb-2">Riferimenti</h3>
+                            <ul class="list-disc pl-5 text-xs text-gray-600 space-y-1">
+                                ${d.bibliografia.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </section>
+                </div>
+            `;
+        }
+
         function renderFlagBadge(code, label) {
             if (!code) return '';
             const safeCode = String(code).toLowerCase().replace(/[^a-z-]/g, '');
@@ -750,7 +888,7 @@
                     <text x="8" y="34" transform="rotate(-45 8 34)" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="24" letter-spacing="1">ASD</text>
                     <path d="M52,20 H182 L212,50 V182 L182,212 H52 L22,182 V52 Z" fill="#ffffff" stroke="#111827" stroke-width="8"/>
                     <text x="116" y="106" text-anchor="middle" fill="#111827" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="64" letter-spacing="4">SS</text>
-                    <text x="116" y="174" text-anchor="middle" fill="#111827" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="64" letter-spacing="4">PC</text>
+                    <text x="116" y="176" text-anchor="middle" fill="#111827" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="64" letter-spacing="4">PC</text>
                 </svg>
             `;
         }
@@ -765,45 +903,65 @@
                     return;
                 }
 
-                if (state.selectedModelDoc === 'figc_stile') {
-                    const doc = FIGC_STILE_DOC;
-                    c.innerHTML = `
-                        <div class="space-y-5">
-                            <button onclick="state.selectedModelDoc=null; render();" class="inline-flex items-center gap-2 text-xs font-bold text-pitch hover:underline">&larr; Torna a Confronta le altre metodologie</button>
-                            <div class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-3">
-                                <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[10px] font-bold uppercase">Documento Ufficiale FIGC SGS</span>
-                                <h2 class="text-2xl font-extrabold text-gray-900">${escapeHtml(doc.titolo)}</h2>
-                                <p class="text-xs text-gray-500">${escapeHtml(doc.versione)}</p>
-                                <p class="text-sm text-gray-700">${escapeHtml(doc.intro)}</p>
-                            </div>
-                            <div class="grid sm:grid-cols-2 gap-3">
-                                ${doc.indicazioni.map(ind => `<div class="bg-white rounded-2xl border border-gray-200 p-4"><p class="text-sm font-bold text-gray-900">${escapeHtml(ind.nome)}</p><p class="text-xs text-gray-600 mt-1">${escapeHtml(ind.dettaglio)}</p></div>`).join('')}
-                            </div>
-                        </div>
-                    `;
+                if (state.selectedModelDoc) {
+                    c.innerHTML = renderInternalModelDoc(state.selectedModelDoc);
                     return;
                 }
 
-                if (state.selectedModelDoc === 'passo_corese') {
-                    const doc = PASSO_CORESE_DOC;
+                if (state.activeTab === 'home') {
+                    const latest = state.articles[0];
+                    const romeNow = getRomeNowParts();
+                    const statusLabel = (romeNow.isSaturday && romeNow.hour >= 8)
+                        ? 'Finestra attiva: pubblicazione del sabato 08:00'
+                        : 'Prossimo rilascio automatico: Sabato ore 08:00 (Europe/Rome)';
                     c.innerHTML = `
                         <div class="space-y-5">
-                            <button onclick="state.selectedModelDoc=null; render();" class="inline-flex items-center gap-2 text-xs font-bold text-pitch hover:underline">&larr; Torna a Confronta le altre metodologie</button>
-                            <div class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-3">
-                                <span class="px-2.5 py-1 rounded-full bg-pitch-soft text-pitch text-[10px] font-bold uppercase">Modello di Club &bull; SS Passo Corese</span>
-                                <h2 class="text-2xl font-extrabold text-gray-900">${escapeHtml(doc.titolo)}</h2>
-                                <p class="text-xs text-gray-500">${escapeHtml(doc.versione)}</p>
-                                <p class="text-sm text-gray-700">${escapeHtml(doc.intro)}</p>
-                            </div>
-                            <div class="grid sm:grid-cols-2 gap-4">
-                                ${doc.pilastri.map(p => `<div class="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm space-y-2"><h3 class="text-base font-extrabold text-pitch">${escapeHtml(p.nome)}</h3><p class="text-xs text-gray-700">${escapeHtml(p.descrizione)}</p><p class="text-xs text-gray-600"><strong>In campo:</strong> ${escapeHtml(p.applicazione)}</p><p class="text-xs italic text-gray-900">"${escapeHtml(p.chiave)}"</p></div>`).join('')}
-                            </div>
+                            <section class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-sm space-y-4">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-3 py-1 rounded-full bg-pitch-soft text-pitch text-[11px] font-bold">Sezione di apertura</span>
+                                    <span class="text-xs text-gray-500 font-medium">${escapeHtml(statusLabel)}</span>
+                                </div>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">Benvenuti in STIAMO AVANTI</h2>
+                                <p class="text-sm sm:text-base text-gray-600 max-w-3xl leading-relaxed">
+                                    Uno spazio di studio, confronto e crescita professionale pensato in primo luogo per <strong>tirocinanti e laureati in Scienze Motorie e Sportive</strong> e in <strong>Scienza e Tecnica dello Sport</strong>, oltre che per allenatori e staff che vogliono portare il rigore accademico sul campo. Attraverso la nostra società sportiva offriamo un ponte concreto tra università e pratica quotidiana: letteratura <em>peer-reviewed</em> con filtri unificati (Attività di base &rarr; Under 19, emozioni, psicologia, tattica, tecnica, preparazione atletica e orientamento al movimento), confronto tra modelli metodologici e un archivio rapido per trasformare la teoria in competenza osservabile.
+                                </p>
+                                <div class="flex flex-wrap gap-2.5 pt-1">
+                                    <button onclick="openDailyRandomStudy()" class="px-4 py-2.5 rounded-xl bg-pitch hover:bg-pitch-light text-white text-xs sm:text-sm font-bold shadow-sm">&#10024; Apri Studio del giorno</button>
+                                    <button onclick="openRandomArticle(false)" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-900 text-xs sm:text-sm font-bold">&#127922; Ricerca Random</button>
+                                    <button onclick="switchTab('saturday')" class="px-4 py-2.5 rounded-xl border border-emerald-200 bg-pitch-soft text-pitch text-xs sm:text-sm font-bold">Vai a Sabato 08:00</button>
+                                </div>
+                            </section>
+
+                            <section class="grid sm:grid-cols-3 gap-4">
+                                <button type="button" onclick="switchTab('saturday')" class="text-left bg-white rounded-3xl border border-gray-200 hover:border-pitch p-5 shadow-sm transition-all space-y-1.5">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-pitch">Settimanale</p>
+                                    <h3 class="text-base font-extrabold text-gray-900">Pubblicazione del Sabato</h3>
+                                    <p class="text-xs text-gray-600">Lettura a 3 livelli (1, 5 e 10 min), condivisione WhatsApp e notifiche.</p>
+                                </button>
+                                <button type="button" onclick="switchTab('compare')" class="text-left bg-white rounded-3xl border border-gray-200 hover:border-pitch p-5 shadow-sm transition-all space-y-1.5">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-pitch">Modelli</p>
+                                    <h3 class="text-base font-extrabold text-gray-900">Nazionali &amp; Passo Corese</h3>
+                                    <p class="text-xs text-gray-600">Confronto con le federazioni internazionali, documento FIGC e logo SS PC.</p>
+                                </button>
+                                <button type="button" onclick="switchTab('archive')" class="text-left bg-white rounded-3xl border border-gray-200 hover:border-pitch p-5 shadow-sm transition-all space-y-1.5">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-pitch">Consultazione</p>
+                                    <h3 class="text-base font-extrabold text-gray-900">Archivio &amp; Filtri (${state.articles.length})</h3>
+                                    <p class="text-xs text-gray-600">Cerca per area, fascia d'età, anno o parola chiave.</p>
+                                </button>
+                            </section>
+
+                            ${latest ? `
+                                <section class="space-y-2">
+                                    <div class="flex items-center justify-between px-1">
+                                        <h3 class="text-sm font-extrabold text-gray-800">Ultimo studio in evidenza</h3>
+                                        <button onclick="switchTab('archive')" class="text-xs font-bold text-pitch hover:underline">Vedi archivio &rarr;</button>
+                                    </div>
+                                    ${renderArticleCard(latest, 0)}
+                                </section>
+                            ` : ''}
                         </div>
                     `;
-                    return;
-                }
-
-                if (state.activeTab === 'saturday') {
+                } else if (state.activeTab === 'saturday') {
                     const latest = state.articles[0];
                     const notifStatus = ('Notification' in window) ? Notification.permission : 'unsupported';
                     c.innerHTML = `
@@ -844,7 +1002,7 @@
                                     <select onchange="state.filterYear=this.value; render();" class="px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs bg-white"><option value="">Tutti gli anni</option>${years.map(y => `<option value="${escapeHtml(y)}" ${state.filterYear === y ? 'selected' : ''}>${escapeHtml(y)}</option>`).join('')}</select>
                                 </div>
                             </div>
-                            <div class="grid gap-4">${indices.map(i => renderArticleCard(state.articles[i], i)).join('')}</div>
+                            <div class="grid gap-4">${indices.length ? indices.map(i => renderArticleCard(state.articles[i], i)).join('') : '<div class="bg-white rounded-3xl border border-gray-200 p-6 text-sm text-gray-500 text-center">Nessuno studio corrisponde ai filtri selezionati.</div>'}</div>
                         </div>
                     `;
                 } else if (state.activeTab === 'compare') {
@@ -883,6 +1041,7 @@
                     c.innerHTML = `
                         <div class="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-4">
                             <h2 class="text-2xl font-extrabold text-gray-900">Collegamento Foglio Google</h2>
+                            <p class="text-sm text-gray-600">Incolla il link CSV pubblicato del tuo Google Sheet per sincronizzare l'archivio settimanale.</p>
                             <div class="flex flex-col sm:flex-row gap-2.5">
                                 <input id="sheet-url-input" type="url" value="${escapeHtml(state.sheetUrl)}" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="flex-1 px-4 py-3 rounded-xl border border-gray-200 text-sm">
                                 <button onclick="saveSheetUrlFromInput()" class="px-5 py-3 rounded-xl bg-pitch text-white text-sm font-bold">Salva e sincronizza</button>
